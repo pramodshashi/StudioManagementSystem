@@ -348,7 +348,7 @@ export default function ReportsAnalytics() {
                           border: '1px solid hsl(220, 13%, 91%)',
                           borderRadius: '8px',
                         }}
-                        formatter={(value: number | undefined) => [value, 'Orders']}
+                        formatter={(value) => [Number(value ?? 0), 'Orders']}
                       />
                       <Line type="monotone" dataKey="orders" stroke="hsl(263, 70%, 50%)" strokeWidth={2} dot={{ fill: 'hsl(263, 70%, 50%)' }} />
                     </LineChart>
@@ -378,7 +378,7 @@ export default function ReportsAnalytics() {
                           border: '1px solid hsl(220, 13%, 91%)',
                           borderRadius: '8px',
                         }}
-                        formatter={(value: number | undefined) => [`LKR ${value?.toLocaleString()}`, 'Revenue']}
+                        formatter={(value) => [`LKR ${Number(value ?? 0).toLocaleString()}`, 'Revenue']}
                       />
                       <Bar dataKey="value" fill="hsl(215, 50%, 23%)" radius={[0, 4, 4, 0]} />
                     </BarChart>

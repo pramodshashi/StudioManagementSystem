@@ -6,6 +6,7 @@ import { ProfileUpdateSchema } from '@/lib/validations'
 import { requireAuth } from '@/lib/rbac/serverGuard'
 import { connectDB } from '@/lib/db'
 import { User } from '@/lib/models/User'
+import { normalizeRoles } from '@/lib/rbac/authorize'
 
 export const runtime = 'nodejs'
 
@@ -88,11 +89,13 @@ export async function PATCH(req: Request) {
   }
 
   const maxAgeSeconds = Number(process.env.JWT_EXPIRES_IN) || 3600 // 1 hour
+  const roles = normalizeRoles(user.roles, user.role)
   const token = jwt.sign(
     {
       sub: String(user._id),
       email: String(user.email ?? ''),
-      role: user.role ?? null,
+      roles,
+      role: roles[0] ?? null,
     },
     jwtSecret,
     { expiresIn: maxAgeSeconds }
@@ -107,7 +110,8 @@ export async function PATCH(req: Request) {
         lastName: user.lastName ?? null,
         email: user.email ?? null,
         phoneNumber: user.phoneNumber ?? null,
-        role: user.role ?? null,
+        roles,
+        role: roles[0] ?? null,
       },
     },
     { status: 200 }

@@ -4,7 +4,7 @@ import { Sitting } from "@/lib/models/Sitting";
 import { Media } from "@/lib/models/Media";
 import { ExtraCopy } from "@/lib/models/ExtraCopy";
 import { Order } from "@/lib/models/Order";
-import { requireAuth } from "@/lib/rbac/serverGuard";
+import { requireRole } from "@/lib/rbac/serverGuard";
 
 export const runtime = "nodejs";
 
@@ -36,7 +36,7 @@ function resolveItemId(doc: Record<string, unknown>): string {
 }
 
 export async function GET(req: Request) {
-  const auth = await requireAuth();
+  const auth = await requireRole('editor');
   if (!auth.ok) return auth.response;
 
   const editorId = auth.session.sub;

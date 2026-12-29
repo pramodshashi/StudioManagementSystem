@@ -54,7 +54,7 @@ describe('app/api/users', () => {
     expect(connectDBMock).toHaveBeenCalled()
     expect(query.select).toHaveBeenCalledWith('-password')
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual([{ id: '1', email: 'admin@example.com' }])
+    expect(await res.json()).toEqual([{ id: '1', email: 'admin@example.com', roles: [] }])
   })
 
   it('POST rejects non-json content type', async () => {

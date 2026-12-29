@@ -1,3 +1,4 @@
+import { requireRole } from '@/lib/rbac/serverGuard'
 import { NextResponse } from 'next/server'
 import { connectDB } from '@/lib/db'
 import { Order } from '@/lib/models/Order'
@@ -34,6 +35,8 @@ function parseTimeToMinutes(time: string): number | null {
 }
 
 export async function GET() {
+  const access = await requireRole('receptionist')
+  if (!access.ok) return access.response
   try {
     await connectDB()
 

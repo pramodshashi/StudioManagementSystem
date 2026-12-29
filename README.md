@@ -122,3 +122,11 @@ npm run start
 
 - Auth uses HTTP-only cookies; ensure `JWT_SECRET` is strong in production.
 - Role redirects are defined in `lib/auth.ts` (`admin`, `editor`, `photographer`, `receptionist`).
+
+## Multiple roles per user
+
+Users can be assigned one or more of `admin`, `receptionist`, `editor`, and `photographer`.
+Their access is the union of the selected roles; there is no role switcher or second login.
+Existing MongoDB documents that only contain the legacy `role` field continue to work.
+The `roles` array is populated when a user is created or edited; no one-time data migration
+is required. The legacy `role` field is retained for compatibility with older code/integrations.

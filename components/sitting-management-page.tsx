@@ -146,7 +146,7 @@ export default function SittingManagementPage() {
             const allUsers = res.data as Photographer[]
             // Filter only photographers
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const photographerUsers = allUsers.filter((u: any) => u.role === 'photographer')
+            const photographerUsers = allUsers.filter((u: any) => (u.roles?.includes('photographer') || u.role === 'photographer'))
             setPhotographers(photographerUsers)
         } catch (error) {
             console.error('Failed to fetch photographers:', error)
@@ -158,7 +158,7 @@ export default function SittingManagementPage() {
             const res = await axios.get('/api/users')
             const allUsers = res.data as Editor[]
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const editorUsers = allUsers.filter((u: any) => u.role === 'editor')
+            const editorUsers = allUsers.filter((u: any) => (u.roles?.includes('editor') || u.role === 'editor'))
             setEditors(editorUsers)
         } catch (error) {
             console.error('Failed to fetch editors:', error)

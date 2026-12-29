@@ -1,3 +1,4 @@
+import { requireRole } from '@/lib/rbac/serverGuard'
 import { NextResponse } from 'next/server'
 import { connectDB } from '@/lib/db'
 import { Order } from '@/lib/models/Order'
@@ -39,6 +40,8 @@ const buildTypeMap = (items: Array<{ orderId: string; status?: string; amount?: 
 }
 
 export async function GET(req: Request) {
+  const access = await requireRole('admin')
+  if (!access.ok) return access.response
     try {
         await connectDB()
 

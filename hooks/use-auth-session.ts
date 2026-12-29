@@ -8,6 +8,7 @@ export type AuthUser = {
   firstName: string | null
   lastName: string | null
   email: string | null
+  roles: string[]
   role: string | null
 }
 

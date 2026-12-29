@@ -8,7 +8,7 @@ export async function getAllUsers() {
 
 export async function getUsersByRole(role: string) {
   await connectDB()
-  return User.find({ role: role }).select('firstName lastName').lean()
+  return User.find({ $or: [{ roles: role }, { role, roles: { $exists: false } }, { roles: { $size: 0 }, role }] }).select('firstName lastName roles role').lean()
 }
 
 export async function getUserById(id: string) {
@@ -21,6 +21,7 @@ export async function createUser(data: {
   lastName?: string
   phoneNumber?: string
   role?: 'admin' | 'editor' | 'photographer' | 'receptionist'
+  roles?: ('admin' | 'editor' | 'photographer' | 'receptionist')[]
   email: string
   password: string
 }) {
@@ -33,6 +34,7 @@ export async function addUser(data: {
   lastName?: string
   phoneNumber?: string
   role?: 'admin' | 'editor' | 'photographer' | 'receptionist'
+  roles?: ('admin' | 'editor' | 'photographer' | 'receptionist')[]
   email: string
   password: string
 }) {

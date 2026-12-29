@@ -1,8 +1,11 @@
+import { requireRole } from '@/lib/rbac/serverGuard'
 import { NextResponse } from 'next/server'
 import { connectDB } from '@/lib/db'
 import { Client } from '@/lib/models/Client'
 
 export async function GET() {
+  const access = await requireRole('receptionist')
+  if (!access.ok) return access.response
   try {
     await connectDB()
 

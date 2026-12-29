@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isRoleAuthorizedForPath } from "./lib/role-guard";
 import { AUTH_COOKIE_NAME, verifyAuthToken } from "./lib/auth";
 
 function isPublicAssetPath(pathname: string): boolean {
@@ -26,6 +25,7 @@ type EdgeSession = {
   sub?: string
   email?: string
   role?: string | null
+  roles?: string[]
 }
 
 async function getSession(req: NextRequest): Promise<EdgeSession | null> {
@@ -35,7 +35,7 @@ async function getSession(req: NextRequest): Promise<EdgeSession | null> {
   const session = await verifyAuthToken(token)
   if (!session) return null
 
-  return { sub: session.sub, email: session.email, role: session.role }
+  return { sub: session.sub, email: session.email, role: session.role, roles: session.roles }
 }
 
 export async function proxy(req: NextRequest) {
@@ -47,26 +47,13 @@ export async function proxy(req: NextRequest) {
   }
 
   // API endpoints are protected inside route handlers via RBAC guards.
-  // Keep page guards (login/role redirects) in this proxy for UX.
+  // Role-specific page access is checked in the authenticated pages layout using current database roles.
   if (isApiRequest) {
     return NextResponse.next()
   }
 
   const session = await getSession(req)
   if (session) {
-    const allowed = isRoleAuthorizedForPath({ pathname, role: session.role })
-    if (!allowed) {
-      // Signal to the layout that access is forbidden via a request header
-      const requestHeaders = new Headers(req.headers)
-      requestHeaders.set('x-forbidden', 'true')
-      
-      return NextResponse.next({
-        request: {
-          headers: requestHeaders,
-        }
-      })
-    }
-
     return NextResponse.next()
   }
 

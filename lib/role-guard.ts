@@ -1,10 +1,6 @@
-export const ROLE_PATH_PREFIXES = [
-  'admin',
-  'editor',
-  'photographer',
-  'receptionist',
-] as const
+import { normalizeRoles } from '@/lib/rbac/authorize'
 
+export const ROLE_PATH_PREFIXES = ['admin', 'editor', 'photographer', 'receptionist'] as const
 export type RolePathPrefix = (typeof ROLE_PATH_PREFIXES)[number]
 
 export function getFirstPathSegment(pathname: string): string | null {
@@ -23,10 +19,11 @@ export function getRolePrefixFromPath(pathname: string): RolePathPrefix | null {
 
 export function isRoleAuthorizedForPath(args: {
   pathname: string
+  roles?: unknown
   role?: string | null
 }): boolean {
   const required = getRolePrefixFromPath(args.pathname)
   if (!required) return true
-  if (args.role === 'admin') return true
-  return args.role === required
+  const roles = normalizeRoles(args.roles, args.role)
+  return roles.some((role) => role === 'admin' || role === required)
 }

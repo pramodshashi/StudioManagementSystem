@@ -15,7 +15,7 @@ type UserUpdateValues = {
   firstName: string
   lastName: string
   email: string
-  role: UserRole
+  roles: UserRole[]
   phoneNumber: string
 }
 
@@ -29,6 +29,7 @@ type UserUpdateFieldErrors = {
   lastName?: string[]
   email?: string[]
   role?: string[]
+  roles?: string[]
   phoneNumber?: string[]
 }
 
@@ -46,7 +47,7 @@ export default function UserUpdateForm({ user, onClose, onUpdated }: Props) {
       firstName: user.firstName ?? '',
       lastName: user.lastName ?? '',
       email: user.email ?? '',
-      role: (user.role ?? 'receptionist') as UserRole,
+      roles: user.roles?.length ? user.roles : user.role ? [user.role] : ['receptionist' as UserRole],
       phoneNumber: user.phoneNumber ?? '',
     }),
     [user]
@@ -59,7 +60,7 @@ export default function UserUpdateForm({ user, onClose, onUpdated }: Props) {
   const [firstName, setFirstName] = useState(initialValues.firstName)
   const [lastName, setLastName] = useState(initialValues.lastName)
   const [email, setEmail] = useState(initialValues.email)
-  const [role, setRole] = useState<UserRole>(initialValues.role)
+  const [roles, setRoles] = useState<UserRole[]>(initialValues.roles)
   const [phoneNumber, setPhoneNumber] = useState(initialValues.phoneNumber)
 
   useEffect(() => {
@@ -77,12 +78,12 @@ export default function UserUpdateForm({ user, onClose, onUpdated }: Props) {
     setFieldErrors({})
 
     try {
-      void ({ firstName, lastName, email, role, phoneNumber } satisfies UserUpdateValues)
+      void ({ firstName, lastName, email, roles, phoneNumber } satisfies UserUpdateValues)
 
       const res = await axios
         .patch<{ message: string }>(
           `/api/users/${user.id}`,
-          { firstName, lastName, email, role, phoneNumber },
+          { firstName, lastName, email, roles, phoneNumber },
           { headers: { 'content-type': 'application/json' } }
         )
         .catch((err: unknown) => {
@@ -111,7 +112,8 @@ export default function UserUpdateForm({ user, onClose, onUpdated }: Props) {
         firstName: firstName.trim() || null,
         lastName: lastName.trim() || null,
         email: email.trim().toLowerCase() || null,
-        role,
+        roles,
+        role: roles[0] ?? null,
         phoneNumber: phoneNumber.trim() || null,
       })
 
@@ -240,30 +242,26 @@ export default function UserUpdateForm({ user, onClose, onUpdated }: Props) {
                 )}
               </div>
 
-              {/* Role */}
-              <div className="space-y-2">
-                <label htmlFor="uu-role" className="block text-sm font-medium text-black">
-                  Role
-                </label>
-                <select
-                  id="uu-role"
-                  name="role"
-                  value={role}
-                  onChange={(e) => setRole(e.target.value as UserRole)}
-                  className="w-full h-[44px] px-3 text-base text-black bg-[#f6f7f9] border border-[#e5e7eb] rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#1d3658] focus:border-transparent"
-                >
+              {/* Multiple roles */}
+              <fieldset className="space-y-3">
+                <legend className="block text-sm font-medium text-black">Assigned Roles</legend>
+                <p className="text-xs text-gray-500">The user receives the combined access of every selected role.</p>
+                <div className="grid grid-cols-2 gap-3">
                   {ALL_ROLES.map((r) => (
-                    <option key={r} value={r}>
-                      {r.charAt(0).toUpperCase() + r.slice(1)}
-                    </option>
+                    <label key={r} className="flex items-center gap-2 rounded-lg border border-[#e5e7eb] bg-[#f6f7f9] px-3 py-3 text-sm text-black">
+                      <input
+                        type="checkbox"
+                        checked={roles.includes(r)}
+                        onChange={(e) => setRoles((current) => e.target.checked ? [...current, r] : current.filter((item) => item !== r))}
+                        className="h-4 w-4 accent-[#1d3658]"
+                      />
+                      <span>{r.charAt(0).toUpperCase() + r.slice(1)}</span>
+                    </label>
                   ))}
-                </select>
-                {fieldErrors.role && (
-                  <p className="text-sm text-red-600" role="alert">
-                    {fieldErrors.role[0]}
-                  </p>
-                )}
-              </div>
+                </div>
+                {roles.length === 0 && <p className="text-sm text-red-600">Select at least one role.</p>}
+                {fieldErrors.roles?.[0] && <p className="text-sm text-red-600" role="alert">{fieldErrors.roles[0]}</p>}
+              </fieldset>
 
               {/* Actions */}
               <div className={`${LIST_FORM_ACTIONS} pt-1`}>
@@ -275,7 +273,7 @@ export default function UserUpdateForm({ user, onClose, onUpdated }: Props) {
                   Cancel
                 </button>
                 <button
-                  disabled={pending}
+                  disabled={pending || roles.length === 0}
                   type="submit"
                   className={`${LIST_PAGE_HEADER_ACTION} appearance-none disabled:cursor-not-allowed disabled:opacity-60`}
                 >

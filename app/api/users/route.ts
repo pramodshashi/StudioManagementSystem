@@ -6,26 +6,24 @@ import { User } from '@/lib/models/User'
 
 import { Permission } from '@/lib/rbac/permissions'
 import { requirePermission, getAuthSessionFromCookies } from '@/lib/rbac/serverGuard'
+import { normalizeRoles } from '@/lib/rbac/authorize'
 
 export const runtime = 'nodejs'
 
-export async function GET(req: Request) {
+export async function GET(req?: Request) {
   const guard = await requirePermission(Permission.READ_USER)
   if (!guard.ok) return guard.response
 
   await connectDB()
 
-  const { searchParams } = new URL(req.url);
-  const role = searchParams.get('role');
+  const role = req ? new URL(req.url).searchParams.get('role') : null;
 
-  const query = role ? { role } : {};
-
-  const users = await User.find(query)
+  const users = await User.find(role ? { $or: [{ roles: role }, { role, roles: { $exists: false } }, { roles: { $size: 0 }, role }] } : {})
     .select('-password')
     .sort({ createdAt: -1 })
     .lean()
 
-  return NextResponse.json(users)
+  return NextResponse.json(users.map((user: any) => ({ ...user, roles: normalizeRoles(user.roles, user.role) })))
 }
 
 export async function POST(req: Request) {
@@ -53,7 +51,7 @@ export async function POST(req: Request) {
     firstName: body?.firstName,
     lastName: body?.lastName,
     phoneNumber: body?.phoneNumber,
-    role: body?.role,
+    roles: body?.roles ?? (body?.role ? [body.role] : undefined),
     email: body?.email,
     password: body?.password,
   })
@@ -65,10 +63,10 @@ export async function POST(req: Request) {
     )
   }
 
-  const { firstName, lastName, phoneNumber, role, email, password } = validatedFields.data
+  const { firstName, lastName, phoneNumber, roles, email, password } = validatedFields.data
 
   if (!session) {
-    if (role !== 'admin') {
+    if (!roles.includes('admin')) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
   }
@@ -89,7 +87,8 @@ export async function POST(req: Request) {
       firstName: firstName?.trim(),
       lastName: lastName?.trim(),
       phoneNumber: phoneNumber?.trim(),
-      role,
+      roles,
+      role: roles[0],
       email: normalizedEmail,
       password: storedPassword,
     })

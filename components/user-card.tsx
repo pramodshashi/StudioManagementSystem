@@ -14,6 +14,8 @@ export type UserListItem = {
   firstName?: string | null;
   lastName?: string | null;
   email?: string | null;
+  roles?: UserRole[];
+  /** Legacy display field retained for older callers. */
   role?: UserRole | null;
   phoneNumber?: string | null;
   createdAt?: string | null;

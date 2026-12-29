@@ -84,23 +84,12 @@ const navItems: NavItem[] = [
     // },
 ];
 
-export function Sidebar({ collapsed, setCollapsed }: { collapsed: boolean; setCollapsed: (v: boolean) => void }) {
+export function Sidebar({ collapsed, setCollapsed, roles = [] }: { collapsed: boolean; setCollapsed: (v: boolean) => void; roles?: string[] }) {
     const pathname = usePathname();
     const [studioName, setStudioName] = useState('PhotoStudio');
 
-    let role = "admin"; // Default role
-    if (pathname.startsWith("/editor")) {
-        role = "editor";
-    } else if (pathname.startsWith("/photographer")) {
-        role = "photographer";
-    } else if (pathname.startsWith("/receptionist")) {
-        role = "receptionist";
-    } else if (pathname.startsWith("/admin")) {
-        role = "admin";
-    }
-
-    // Filter nav items by role
-    const filteredNavItems = navItems.filter((item) => item.roles.includes(role));
+    // Show every navigation item granted by any assigned role.
+    const filteredNavItems = navItems.filter((item) => item.roles.some((role) => roles.includes(role)));
 
     useEffect(() => {
         fetch('/api/settings/studio')

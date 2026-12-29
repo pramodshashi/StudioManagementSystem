@@ -13,6 +13,7 @@ export async function signup(
 		lastName: formData.get("lastName"),
 		email: formData.get("email"),
 		password: formData.get("password"),
+		roles: formData.getAll("roles"),
 	})
 
 	if (!validatedFields.success) {
@@ -21,7 +22,7 @@ export async function signup(
 		}
 	}
 
-	const { firstName, lastName, email, password } = validatedFields.data
+	const { firstName, lastName, email, password, roles } = validatedFields.data
 
 	const existingUser = await findUserByEmail(email)
 	if (existingUser) {
@@ -39,6 +40,7 @@ export async function signup(
 		lastName,
 		email,
 		password: storedPassword,
+		roles,
 	})
 
 	return {

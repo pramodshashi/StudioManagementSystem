@@ -3,7 +3,8 @@ import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import { LoginFormSchema, type FormState } from '@/lib/validations'
 import { findUserByEmail } from '@/lib/services/user.service'
-import { getRedirectPathForRole } from '@/lib/auth'
+import { getRedirectPathForRoles } from '@/lib/auth'
+import { normalizeRoles } from '@/lib/rbac/authorize'
 
 export const runtime = 'nodejs'
 
@@ -59,17 +60,19 @@ export async function POST(req: Request) {
   }
 
   const maxAgeSeconds = Number(process.env.JWT_EXPIRES_IN) || 3600 // 1 hour
+  const roles = normalizeRoles(user.roles, user.role)
   const token = jwt.sign(
     {
       sub: String(user._id),
       email: String(user.email ?? ''),
-      role: user.role ?? null,
+      roles,
+      role: roles[0] ?? null,
     },
     jwtSecret,
     { expiresIn: maxAgeSeconds }
   )
 
-  const redirectTo = getRedirectPathForRole(user.role ?? null)
+  const redirectTo = getRedirectPathForRoles(roles)
   const res = NextResponse.json<FormState>(
     { message: 'Login successful.', redirectTo },
     { status: 200 }

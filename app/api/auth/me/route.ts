@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getUserById } from '@/lib/services/user.service'
 import { requireAuth } from '@/lib/rbac/serverGuard'
+import { normalizeRoles } from '@/lib/rbac/authorize'
 
 export const runtime = 'nodejs'
 
@@ -19,14 +20,16 @@ export async function GET() {
             firstName: user.firstName ?? null,
             lastName: user.lastName ?? null,
             email: user.email ?? null,
-            role: user.role ?? null,
+            roles: normalizeRoles(user.roles, user.role),
+            role: normalizeRoles(user.roles, user.role)[0] ?? null,
           }
         : {
             id: session.sub,
             firstName: null,
             lastName: null,
             email: session.email ?? null,
-            role: session.role ?? null,
+            roles: session.roles,
+            role: session.roles[0] ?? null,
           },
     },
     { status: 200 }

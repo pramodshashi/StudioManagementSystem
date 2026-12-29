@@ -19,6 +19,7 @@ const UserSchema = new mongoose.Schema(
     lastName: String,
     phoneNumber: String,
     role: { type: String, enum: ['admin', 'editor', 'photographer', 'receptionist'] },
+    roles: [{ type: String, enum: ['admin', 'editor', 'photographer', 'receptionist'] }],
     email: { type: String },
     password: String,
   },
@@ -59,6 +60,7 @@ const ADMIN = {
   password: 'Admin@1234',
   phoneNumber: '0771234567',
   role: 'admin',
+  roles: ['admin'],
 }
 
 const STUDIO = {

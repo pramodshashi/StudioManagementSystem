@@ -1,9 +1,12 @@
+import { requireRole } from '@/lib/rbac/serverGuard'
 import { NextResponse } from 'next/server'
 import { connectDB } from '@/lib/db'
 import { Invoice } from '@/lib/models/Invoice'
 import { Order } from '@/lib/models/Order'
 
 export async function GET() {
+  const access = await requireRole('admin')
+  if (!access.ok) return access.response
     try {
         await connectDB()
 

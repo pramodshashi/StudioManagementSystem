@@ -4,7 +4,7 @@ import { Sitting } from '@/lib/models/Sitting'
 import { Order } from '@/lib/models/Order'
 import '@/lib/models/User'
 import '@/lib/models/Client'
-import { requireAuth } from '@/lib/rbac/serverGuard'
+import { requireRole } from '@/lib/rbac/serverGuard'
 
 export const runtime = 'nodejs'
 
@@ -40,7 +40,7 @@ function matchesSearch(sitting: any, search: string) {
 }
 
 export async function GET(request: NextRequest) {
-    const auth = await requireAuth()
+    const auth = await requireRole('photographer')
     if (!auth.ok) return auth.response
 
     const photographerId = auth.session.sub

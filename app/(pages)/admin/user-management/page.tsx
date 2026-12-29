@@ -21,6 +21,7 @@ type ApiUser = {
   lastName?: string | null;
   email?: string | null;
   role?: string | null;
+  roles?: string[] | null;
   phoneNumber?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
@@ -46,6 +47,9 @@ function normalizeUser(user: ApiUser, index: number): UserListItem {
     firstName: user.firstName ?? null,
     lastName: user.lastName ?? null,
     email: user.email ?? null,
+    roles: (user.roles ?? []).map(normalizeRole).filter((role): role is UserRole => role !== null).length
+      ? (user.roles ?? []).map(normalizeRole).filter((role): role is UserRole => role !== null)
+      : [normalizeRole(user.role)].filter((role): role is UserRole => role !== null),
     role: normalizeRole(user.role),
     phoneNumber: user.phoneNumber ?? null,
     createdAt: user.createdAt ?? null,
@@ -105,11 +109,9 @@ export default function UserManagementPage() {
     };
 
     for (const user of users) {
-      const role = user.role;
-      if (!role) continue;
-      const bucket = grouped[role];
-      if (!bucket) continue;
-      bucket.push(user);
+      for (const role of user.roles ?? (user.role ? [user.role] : [])) {
+        grouped[role].push(user);
+      }
     }
 
     return grouped;

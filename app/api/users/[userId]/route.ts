@@ -29,7 +29,7 @@ export async function PATCH(
     firstName: body?.firstName,
     lastName: body?.lastName,
     email: body?.email,
-    role: body?.role,
+    roles: body?.roles ?? (body?.role ? [body.role] : undefined),
     phoneNumber: body?.phoneNumber,
   })
 
@@ -40,7 +40,7 @@ export async function PATCH(
     )
   }
 
-  const { firstName, lastName, email, role, phoneNumber } = validatedFields.data
+  const { firstName, lastName, email, roles, phoneNumber } = validatedFields.data
 
   const user = await User.findById(userId)
   if (!user) {
@@ -64,7 +64,8 @@ export async function PATCH(
   user.firstName = firstName.trim()
   user.lastName = lastName.trim()
   user.email = normalizedEmail
-  user.role = role
+  user.roles = roles
+  user.role = roles[0]
   user.phoneNumber = phoneNumber ? phoneNumber.replace(/[\s-]/g, '') : undefined
 
   await user.save()

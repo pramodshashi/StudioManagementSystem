@@ -1,13 +1,13 @@
 import { NextResponse, NextRequest } from 'next/server'
 import { connectDB } from '@/lib/db'
 import { Sitting } from '@/lib/models/Sitting'
-import { requireAuth } from '@/lib/rbac/serverGuard'
+import { requireRole } from '@/lib/rbac/serverGuard'
 import { computeSittingItemStatus } from '@/lib/order-item-status'
 
 export const runtime = 'nodejs'
 
 export async function POST(request: NextRequest) {
-    const auth = await requireAuth()
+    const auth = await requireRole('photographer')
     if (!auth.ok) return auth.response
 
     const photographerId = auth.session.sub

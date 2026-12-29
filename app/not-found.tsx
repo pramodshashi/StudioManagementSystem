@@ -2,14 +2,14 @@ import Link from 'next/link'
 import { cookies } from 'next/headers'
 import { Camera, ArrowLeft, Search } from 'lucide-react'
 
-import { AUTH_COOKIE_NAME, getRedirectPathForRole, verifyAuthToken } from '@/lib/auth'
+import { AUTH_COOKIE_NAME, getRedirectPathForRoles, verifyAuthToken } from '@/lib/auth'
 
 export default async function NotFound() {
   const cookieStore = await cookies()
   const token = cookieStore.get(AUTH_COOKIE_NAME)?.value
   const session = token ? await verifyAuthToken(token) : null
 
-  const backTo = session?.role ? getRedirectPathForRole(session.role) : '/login'
+  const backTo = session ? getRedirectPathForRoles(session.roles, session.role) : '/login'
   const backLabel = session?.role ? 'Back to Dashboard' : 'Go to Login'
 
   return (

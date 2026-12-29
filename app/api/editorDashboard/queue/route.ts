@@ -4,10 +4,10 @@ import { Order } from '@/lib/models/Order'
 import { Sitting } from '@/lib/models/Sitting'
 import { Media } from '@/lib/models/Media'
 import { ExtraCopy } from '@/lib/models/ExtraCopy'
-import { requireAuth } from '@/lib/rbac/serverGuard'
+import { requireRole } from '@/lib/rbac/serverGuard'
 
 export async function GET() {
-  const auth = await requireAuth()
+  const auth = await requireRole('editor')
   if (!auth.ok) return auth.response
   const session = auth.session
   const userId = session.sub

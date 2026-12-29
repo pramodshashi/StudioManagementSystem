@@ -25,13 +25,13 @@ export default function SignupForm() {
       lastName: String(formData.get('lastName') ?? ''),
       email: String(formData.get('email') ?? ''),
       phoneNumber: String(formData.get('phoneNumber') ?? ''),
-      role: String(formData.get('role') ?? ''),
+      roles: formData.getAll('roles').map((value) => String(value)),
       password: String(formData.get('password') ?? ''),
     } as const
 
     const normalizedPayload = {
       ...payload,
-      role: payload.role ? payload.role : undefined,
+      roles: payload.roles,
       email: String(formData.get('email') ?? ''),
     }
 
@@ -171,39 +171,23 @@ export default function SignupForm() {
         )}
       </div>
 
-      <div className="space-y-2">
-        <label htmlFor="role" className="block text-sm font-medium text-black">
-          Role
-        </label>
-        <div className="relative">
-          <select
-            id="role"
-            name="role"
-            defaultValue=""
-            className="w-full h-[44px] pl-3 pr-10 text-base text-black bg-[#f6f7f9] border border-transparent rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#1d3658] focus:border-transparent appearance-none"
-          >
-            <option value="" disabled>
-              Select a role
-            </option>
-            <option value="admin">Admin</option>
-            <option value="editor">Editor</option>
-            <option value="photographer">Photographer</option>
-            <option value="receptionist">Receptionist</option>
-          </select>
-          <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M6 9l6 6 6-6" stroke="#000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
+      <fieldset className="space-y-3">
+        <legend className="block text-sm font-medium text-black">Assigned Roles</legend>
+        <p className="text-xs text-gray-500">Select one or more roles. Access from all selected roles will be combined.</p>
+        <div className="grid grid-cols-2 gap-3">
+          {(['admin', 'editor', 'photographer', 'receptionist'] as const).map((role) => (
+            <label key={role} className="flex items-center gap-2 rounded-lg border border-[#e5e7eb] bg-[#f6f7f9] px-3 py-3 text-sm text-black">
+              <input type="checkbox" name="roles" value={role} className="h-4 w-4 accent-[#1d3658]" />
+              <span>{role.charAt(0).toUpperCase() + role.slice(1)}</span>
+            </label>
+          ))}
         </div>
-        {state?.errors?.role && (
+        {state?.errors?.roles && (
           <ul className="text-sm text-red-600" role="alert">
-            {state.errors.role.map((error: string) => (
-              <li key={error}>{error}</li>
-            ))}
+            {state.errors.roles.map((error: string) => <li key={error}>{error}</li>)}
           </ul>
         )}
-      </div>
+      </fieldset>
 
       <div className="space-y-2">
         <label htmlFor="password" className="block text-sm font-medium text-black">

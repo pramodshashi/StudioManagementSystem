@@ -3,22 +3,33 @@ import { ROLE_PERMISSIONS, UserRole } from './roles'
 
 export function normalizeRole(role: unknown): UserRole | null {
   if (typeof role !== 'string') return null
-  return (Object.values(UserRole) as string[]).includes(role) ? (role as UserRole) : null
+  const normalized = role.trim().toLowerCase()
+  return (Object.values(UserRole) as string[]).includes(normalized)
+    ? (normalized as UserRole)
+    : null
+}
+
+/** Supports both the new roles[] field and legacy role field. */
+export function normalizeRoles(roles: unknown, legacyRole?: unknown): UserRole[] {
+  const candidates = Array.isArray(roles) ? [...roles] : roles ? [roles] : []
+  if (candidates.length === 0 && legacyRole) candidates.push(legacyRole)
+  return [...new Set(candidates.map(normalizeRole).filter((role): role is UserRole => role !== null))]
+}
+
+export function getPermissionsForRoles(roles: unknown, legacyRole?: unknown): Permission[] {
+  const normalized = normalizeRoles(roles, legacyRole)
+  return [...new Set(normalized.flatMap((role) => ROLE_PERMISSIONS[role] ?? []))]
 }
 
 export function getPermissionsForRole(role: unknown): Permission[] {
-  const normalized = normalizeRole(role)
-  if (!normalized) return []
-  return ROLE_PERMISSIONS[normalized] ?? []
+  return getPermissionsForRoles([], role)
 }
 
-export function hasPermission(role: unknown, permission: Permission): boolean {
-  if (!permission) return false
-  const perms = getPermissionsForRole(role)
-  return perms.includes(permission)
+export function hasPermission(roles: unknown, permission: Permission, legacyRole?: unknown): boolean {
+  return Boolean(permission) && getPermissionsForRoles(roles, legacyRole).includes(permission)
 }
 
-export function hasAnyPermission(role: unknown, permissions: Permission[]): boolean {
-  const perms = getPermissionsForRole(role)
-  return permissions.some((p) => perms.includes(p))
+export function hasAnyPermission(roles: unknown, permissions: Permission[], legacyRole?: unknown): boolean {
+  const granted = getPermissionsForRoles(roles, legacyRole)
+  return permissions.some((permission) => granted.includes(permission))
 }

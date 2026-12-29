@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import { Media } from "@/lib/models/Media";
 import { Order } from "@/lib/models/Order";
-import { requireAuth } from "@/lib/rbac/serverGuard";
+import { requireRole } from "@/lib/rbac/serverGuard";
 
 export async function GET() {
-  const auth = await requireAuth();
+  const auth = await requireRole('receptionist');
   if (!auth.ok) return auth.response;
 
   try {

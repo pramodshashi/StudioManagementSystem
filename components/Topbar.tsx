@@ -30,7 +30,8 @@ export default function Topbar({ user }: TopbarProps) {
         () => `${user?.firstName ?? ''} ${user?.lastName ?? ''}`.trim() || 'User',
         [user?.firstName, user?.lastName],
     )
-    const role = user?.role ?? ''
+    const roles = user?.roles?.length ? user.roles : user?.role ? [user.role] : []
+    const hasRole = (candidate: string) => roles.includes(candidate)
     const isLoggedIn = Boolean(user?.id)
 
     const initials = useMemo(() => {
@@ -59,7 +60,7 @@ export default function Topbar({ user }: TopbarProps) {
         return `${Math.floor(h / 24)}d ago`
     }
 
-    const roleLabel = role ? role.charAt(0).toUpperCase() + role.slice(1) : ''
+    const roleLabel = roles.map((value) => value.charAt(0).toUpperCase() + value.slice(1)).join(', ')
 
     return (
         <div className="flex items-center justify-between border-b border-gray-100 bg-white px-6 py-3 shadow-sm">
@@ -105,14 +106,14 @@ export default function Topbar({ user }: TopbarProps) {
                                     notifications.map((n) => (
                                         <div
                                             key={n._id}
-                                            className={`px-4 py-3 ${n.read ? 'bg-white' : 'bg-purple-50'} ${(role === 'editor' && n.data?.itemId) ||
-                                                (role === 'photographer' && n.data?.orderId) ||
-                                                ((role === 'admin' || role === 'receptionist') && n.data?.orderId)
+                                            className={`px-4 py-3 ${n.read ? 'bg-white' : 'bg-purple-50'} ${(hasRole('editor') && n.data?.itemId) ||
+                                                (hasRole('photographer') && n.data?.orderId) ||
+                                                ((hasRole('admin') || hasRole('receptionist')) && n.data?.orderId)
                                                 ? 'cursor-pointer hover:bg-gray-50'
                                                 : ''
                                                 }`}
                                             onClick={() => {
-                                                if (role === 'editor' && n.data?.itemId && n.data?.orderId) {
+                                                if (hasRole('editor') && n.data?.itemId && n.data?.orderId) {
                                                     markAllRead()
                                                     setNotifOpen(false)
                                                     if (n.data?.itemType === 'sitting') {
@@ -120,7 +121,7 @@ export default function Topbar({ user }: TopbarProps) {
                                                     } else {
                                                         router.push(`/editor/editing-queue`)
                                                     }
-                                                } else if (role === 'photographer' && n.data?.orderId) {
+                                                } else if (hasRole('photographer') && n.data?.orderId) {
                                                     markAllRead()
                                                     setNotifOpen(false)
                                                     const url = n.data?.itemId
@@ -128,10 +129,10 @@ export default function Topbar({ user }: TopbarProps) {
                                                         : `/photographer/orders/${n.data.orderId}`
                                                     router.push(url)
 
-                                                } else if ((role === 'admin' || role === 'receptionist') && n.data?.orderId) {
+                                                } else if ((hasRole('admin') || hasRole('receptionist')) && n.data?.orderId) {
                                                     markAllRead()
                                                     setNotifOpen(false)
-                                                    router.push(`/${role}/orders/${n.data.orderId}`)
+                                                    router.push(`${hasRole('admin') ? '/admin' : '/receptionist'}/orders/${n.data.orderId}`)
                                                 }
                                             }}
                                         >

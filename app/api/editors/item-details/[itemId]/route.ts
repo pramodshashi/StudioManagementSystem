@@ -3,9 +3,11 @@ import { connectDB } from '@/lib/db'
 import { Sitting } from '@/lib/models/Sitting'
 import { Media } from '@/lib/models/Media'
 import { ExtraCopy } from '@/lib/models/ExtraCopy'
-import { requireAuth } from '@/lib/rbac/serverGuard'
+import { requireRole } from '@/lib/rbac/serverGuard'
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ itemId: string }> }) {
+    const auth = await requireRole('editor')
+    if (!auth.ok) return auth.response
     await connectDB()
     const { itemId } = await params;
     

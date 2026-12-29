@@ -3,14 +3,14 @@ import AuthLogoIcon from '@/components/auth-logo-icon'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
-import { AUTH_COOKIE_NAME, getRedirectPathForRole, verifyAuthToken } from '@/lib/auth'
+import { AUTH_COOKIE_NAME, getRedirectPathForRoles, verifyAuthToken } from '@/lib/auth'
 
 export default async function Login() {
   const cookieStore = await cookies()
   const token = cookieStore.get(AUTH_COOKIE_NAME)?.value
   const session = token ? await verifyAuthToken(token) : null
   if (session) {
-    redirect(getRedirectPathForRole(session.role ?? null))
+    redirect(getRedirectPathForRoles(session.roles, session.role))
   }
 
   return (

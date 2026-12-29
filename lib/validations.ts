@@ -7,11 +7,9 @@ const RoleSchema = z.preprocess(
     if (typeof val !== 'string') return val
     return val.trim()
   },
-  z
-    .string()
-    .refine((val) => (allowedRoles as readonly string[]).includes(val), {
-      error: 'Please select a role',
-    })
+  z.enum(allowedRoles, {
+    error: 'Please select a valid role',
+  })
 )
 
 const PhoneNumberSchema = z.preprocess(
@@ -80,7 +78,10 @@ export const SignupFormSchema = z
     firstName: z.string().min(1, { error: 'First name is required.' }).trim(),
     lastName: z.string().min(1, { error: 'Last name is required.' }).trim(),
     phoneNumber: PhoneNumberSchema,
-    role: RoleSchema,
+    roles: z.preprocess(
+      (value) => value === undefined ? [] : value,
+      z.array(RoleSchema).min(1, { error: 'Select at least one role.' }).max(4).refine((roles) => new Set(roles).size === roles.length, { error: 'Duplicate roles are not allowed.' })
+    ),
 
     email: EmailSchema,
     password: z
@@ -110,7 +111,10 @@ export const UserUpdateSchema = z.object({
   firstName: z.string().min(1, { error: 'First name is required.' }).trim(),
   lastName: z.string().min(1, { error: 'Last name is required.' }).trim(),
   email: EmailSchema,
-  role: RoleSchema,
+  roles: z.preprocess(
+    (value) => value === undefined ? [] : value,
+    z.array(RoleSchema).min(1, { error: 'Select at least one role.' }).max(4).refine((roles) => new Set(roles).size === roles.length, { error: 'Duplicate roles are not allowed.' })
+  ),
   phoneNumber: PhoneNumberSchema,
 })
  
@@ -121,6 +125,7 @@ export type FormState =
         lastName?: string[]
         phoneNumber?: string[]
         role?: string[]
+        roles?: string[]
         email?: string[]
         password?: string[]
       }

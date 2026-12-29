@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import { Media } from "@/lib/models/Media";
 import { Order } from "@/lib/models/Order";
-import { requireAuth } from "@/lib/rbac/serverGuard";
+import { requireRole } from "@/lib/rbac/serverGuard";
 
 async function resolveMediaItem(itemId: string) {
   if (itemId.startsWith("MED-")) {
@@ -32,7 +32,7 @@ function getResolvedItemId(item: any) {
 type RouteContext = { params: Promise<{ itemId: string }> };
 
 export async function GET(_req: Request, context: RouteContext) {
-  const auth = await requireAuth();
+  const auth = await requireRole('receptionist');
   if (!auth.ok) return auth.response;
 
   try {
@@ -67,7 +67,7 @@ export async function GET(_req: Request, context: RouteContext) {
 }
 
 export async function POST(req: Request, context: RouteContext) {
-  const auth = await requireAuth();
+  const auth = await requireRole('receptionist');
   if (!auth.ok) return auth.response;
 
   try {

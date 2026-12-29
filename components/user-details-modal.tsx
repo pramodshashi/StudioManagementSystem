@@ -92,7 +92,7 @@ export default function UserDetailsModal({ show, user, onCloseAction }: Props) {
             <DetailRow
               icon={ShieldCheck}
               label="Role"
-              value={roleLabel(user?.role)}
+              value={user?.roles?.length ? user.roles.map(roleLabel).join(', ') : roleLabel(user?.role)}
             />
             <DetailRow
               icon={CalendarClock}

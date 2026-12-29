@@ -34,6 +34,7 @@ import {
 // const role = "admin"; // Change to 'receptionist', 'photographer', or 'editor' to test
 
 import { LucideIcon } from "lucide-react";
+import { getSidebarItems } from "@/lib/sidebar-nav";
 
 type NavItem = {
     title: string;
@@ -88,8 +89,7 @@ export function Sidebar({ collapsed, setCollapsed, roles = [] }: { collapsed: bo
     const pathname = usePathname();
     const [studioName, setStudioName] = useState('PhotoStudio');
 
-    // Show every navigation item granted by any assigned role.
-    const filteredNavItems = navItems.filter((item) => item.roles.some((role) => roles.includes(role)));
+    const filteredNavItems = getSidebarItems(navItems, roles);
 
     useEffect(() => {
         fetch('/api/settings/studio')

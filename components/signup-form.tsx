@@ -12,6 +12,7 @@ export default function SignupForm() {
   const [state, setState] = useState<FormState>(undefined)
   const [pending, setPending] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [selectedRoles, setSelectedRoles] = useState<string[]>([]) 
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -25,7 +26,7 @@ export default function SignupForm() {
       lastName: String(formData.get('lastName') ?? ''),
       email: String(formData.get('email') ?? ''),
       phoneNumber: String(formData.get('phoneNumber') ?? ''),
-      roles: formData.getAll('roles').map((value) => String(value)),
+      roles: selectedRoles,
       password: String(formData.get('password') ?? ''),
     } as const
 
@@ -171,23 +172,30 @@ export default function SignupForm() {
         )}
       </div>
 
-      <fieldset className="space-y-3">
-        <legend className="block text-sm font-medium text-black">Assigned Roles</legend>
-        <p className="text-xs text-gray-500">Select one or more roles. Access from all selected roles will be combined.</p>
-        <div className="grid grid-cols-2 gap-3">
-          {(['admin', 'editor', 'photographer', 'receptionist'] as const).map((role) => (
-            <label key={role} className="flex items-center gap-2 rounded-lg border border-[#e5e7eb] bg-[#f6f7f9] px-3 py-3 text-sm text-black">
-              <input type="checkbox" name="roles" value={role} className="h-4 w-4 accent-[#1d3658]" />
-              <span>{role.charAt(0).toUpperCase() + role.slice(1)}</span>
-            </label>
-          ))}
-        </div>
+      <div className="space-y-2">
+        <label className="block text-sm font-medium text-black">Assigned Roles</label>
+        <details className="group relative">
+          <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between rounded-[10px] border border-[#e5e7eb] bg-[#f6f7f9] px-3 py-2 text-sm text-black [&::-webkit-details-marker]:hidden">
+            <span className="pr-3">{selectedRoles.length ? selectedRoles.map((r) => r.charAt(0).toUpperCase() + r.slice(1)).join(', ') : 'Select roles'}</span>
+            <span className="text-xs text-gray-500">▾</span>
+          </summary>
+          <div className="absolute z-20 mt-1 w-full rounded-xl border border-gray-200 bg-white p-2 shadow-lg">
+            {(['admin', 'receptionist', 'editor', 'photographer'] as const).map((role) => (
+              <label key={role} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-800 hover:bg-gray-50">
+                <input type="checkbox" checked={selectedRoles.includes(role)} onChange={(e) => setSelectedRoles((current) => e.target.checked ? [...current, role] : current.filter((item) => item !== role))} className="h-4 w-4 accent-[#1d3658]" />
+                <span>{role.charAt(0).toUpperCase() + role.slice(1)}</span>
+              </label>
+            ))}
+          </div>
+        </details>
+        <p className="text-xs text-gray-500">Select multiple roles. Access from all selected roles will be combined.</p>
+        {selectedRoles.length === 0 && <p className="text-xs text-amber-700">Select at least one role.</p>}
         {state?.errors?.roles && (
           <ul className="text-sm text-red-600" role="alert">
             {state.errors.roles.map((error: string) => <li key={error}>{error}</li>)}
           </ul>
         )}
-      </fieldset>
+      </div>
 
       <div className="space-y-2">
         <label htmlFor="password" className="block text-sm font-medium text-black">
@@ -293,7 +301,7 @@ export default function SignupForm() {
           Cancel
         </button>
         <button
-          disabled={pending}
+          disabled={pending || selectedRoles.length === 0}
           type="submit"
           className={`${LIST_PAGE_HEADER_ACTION} appearance-none disabled:cursor-not-allowed disabled:opacity-60`}
         >

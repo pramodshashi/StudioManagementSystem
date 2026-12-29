@@ -6,7 +6,7 @@ import { User } from '@/lib/models/User'
 
 import { Permission } from '@/lib/rbac/permissions'
 import { requirePermission, getAuthSessionFromCookies } from '@/lib/rbac/serverGuard'
-import { normalizeRoles } from '@/lib/rbac/authorize'
+import { normalizeRoles, usersWithRoleFilter } from '@/lib/rbac/authorize'
 
 export const runtime = 'nodejs'
 
@@ -18,7 +18,7 @@ export async function GET(req?: Request) {
 
   const role = req ? new URL(req.url).searchParams.get('role') : null;
 
-  const users = await User.find(role ? { $or: [{ roles: role }, { role, roles: { $exists: false } }, { roles: { $size: 0 }, role }] } : {})
+  const users = await User.find(role ? usersWithRoleFilter(role) : {})
     .select('-password')
     .sort({ createdAt: -1 })
     .lean()

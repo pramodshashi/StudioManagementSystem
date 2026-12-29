@@ -8,6 +8,7 @@ import { ExtraCopy } from '@/lib/models/ExtraCopy'
 import { Framing } from '@/lib/models/Framing'
 import { Client } from '@/lib/models/Client'
 import { User } from '@/lib/models/User'
+import { normalizeRoles, usersWithRoleFilter } from '@/lib/rbac/authorize'
 import mongoose from 'mongoose'
 import { Notification } from '@/lib/models/Notifications'
 import { pusherServer } from '@/lib/pusher'
@@ -239,7 +240,7 @@ async function sendAssignmentNotification(
     type: 'order_assigned',
     title: 'New Order Assigned',
     message: `You have been assigned as ${role} for a ${itemType} item in order ${orderId}.`,
-    data: { orderId, itemType, itemId },
+    data: { orderId, itemType, itemId, role },
     read: false,
   })
   await pusherServer.trigger(`private-user-${recipientId}`, 'notification', {
@@ -461,14 +462,14 @@ export async function POST(req: Request) {
     if (assignedStaffIds.size > 0) {
       const assignedUsers = await User.find(
         { _id: { $in: Array.from(assignedStaffIds) } },
-        'firstName lastName role'
-      ).lean() as { _id: unknown; firstName: string; lastName: string; role: string }[]
+        'firstName lastName role roles'
+      ).lean() as { _id: unknown; firstName: string; lastName: string; role?: string; roles?: string[] }[]
 
       const staffSummary = assignedUsers
-        .map(u => `${u.firstName} ${u.lastName} (${u.role})`)
+        .map(u => `${u.firstName} ${u.lastName} (${normalizeRoles(u.roles, u.role).join('/')})`)
         .join(', ')
 
-      const admins = await User.find({ role: 'admin' }, '_id').lean() as { _id: unknown }[]
+      const admins = await User.find(usersWithRoleFilter('admin'), '_id').lean() as { _id: unknown }[]
       await Promise.all(
         admins.map(async (admin) => {
           const adminId = String(admin._id)

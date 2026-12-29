@@ -1,13 +1,13 @@
 import { cookies } from 'next/headers'
 import { AUTH_COOKIE_NAME, verifyAuthToken } from '@/lib/auth'
+import { normalizeRoles } from '@/lib/rbac/authorize'
 import { getUserById } from '@/lib/services/user.service'
 import PersonAvatarIcon from '@/components/person-avatar-icon'
 import CameraIcon from '@/components/camera-icon'
 import ProfileUpdateForm from '@/components/profile-update-form'
 import { PAGE_CONTENT } from '@/lib/list-page-styles'
 
-function formatRole(role: string | null | undefined) {
-  if (!role) return ''
+function formatRole(role: string) {
   return role.charAt(0).toUpperCase() + role.slice(1)
 }
 
@@ -22,7 +22,7 @@ export default async function ProfilePage() {
   const lastName = (user?.lastName ?? '').toString()
   const fullName = `${firstName} ${lastName}`.trim() || 'My Profile'
 
-  const role = (user?.role ?? session?.role ?? null) as string | null
+  const roles = user ? normalizeRoles(user.roles, user.role) : session?.roles ?? []
   const email = (user?.email ?? session?.email ?? '').toString()
   const phoneNumber = (user?.phoneNumber ?? '').toString()
 
@@ -56,11 +56,16 @@ export default async function ProfilePage() {
               <div className="mt-4 text-center">
                 <p className="text-xl font-bold text-black">{fullName}</p>
 
-                {role && (
-                  <div className="mt-2 inline-flex items-center justify-center rounded-full border border-[rgba(245,159,10,0.2)] bg-[rgba(245,159,10,0.1)] px-3 py-0.5">
-                    <span className="text-xs font-semibold text-[#1d3658]">
-                      {formatRole(role)}
-                    </span>
+                {roles.length > 0 && (
+                  <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+                    {roles.map((role) => (
+                      <span
+                        key={role}
+                        className="rounded-full border border-[rgba(245,159,10,0.2)] bg-[rgba(245,159,10,0.1)] px-3 py-0.5 text-xs font-semibold text-[#1d3658]"
+                      >
+                        {formatRole(role)}
+                      </span>
+                    ))}
                   </div>
                 )}
               </div>
@@ -101,11 +106,11 @@ export default async function ProfilePage() {
               {/* Role Field */}
               <div className="mt-6">
                 <label className="block text-sm font-medium text-black">
-                  Role
+                  {roles.length > 1 ? 'Roles' : 'Role'}
                 </label>
                 <div className="mt-3 flex h-10 items-center rounded-lg border border-[#e5e7eb] bg-[#f6f7f9] px-4">
                   <span className="text-sm text-black">
-                    {role ? formatRole(role) : '—'}
+                    {roles.length ? roles.map(formatRole).join(', ') : '—'}
                   </span>
                 </div>
               </div>

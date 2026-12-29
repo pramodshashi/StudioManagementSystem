@@ -16,6 +16,18 @@ export function normalizeRoles(roles: unknown, legacyRole?: unknown): UserRole[]
   return [...new Set(candidates.map(normalizeRole).filter((role): role is UserRole => role !== null))]
 }
 
+/** MongoDB filter for users holding any of the given roles, including legacy single-role users. */
+export function usersWithRoleFilter(...wanted: string[]) {
+  const match = { $in: wanted }
+  return {
+    $or: [
+      { roles: match },
+      { role: match, roles: { $exists: false } },
+      { role: match, roles: { $size: 0 } },
+    ],
+  }
+}
+
 export function getPermissionsForRoles(roles: unknown, legacyRole?: unknown): Permission[] {
   const normalized = normalizeRoles(roles, legacyRole)
   return [...new Set(normalized.flatMap((role) => ROLE_PERMISSIONS[role] ?? []))]

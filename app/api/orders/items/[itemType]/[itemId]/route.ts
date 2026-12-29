@@ -6,6 +6,7 @@ import { ExtraCopy } from '@/lib/models/ExtraCopy'
 import { Framing } from '@/lib/models/Framing'
 import { Order } from '@/lib/models/Order'
 import { User } from '@/lib/models/User'
+import { usersWithRoleFilter } from '@/lib/rbac/authorize'
 import { Notification } from '@/lib/models/Notifications'
 import { pusherServer } from '@/lib/pusher'
 import { computeAutoStatus, normalizeTaskStatus, type TaskStatus } from '@/lib/order-item-status'
@@ -303,7 +304,7 @@ export async function PUT(
             body.editorStatus === 'completed' &&
             normalizeStatus(existingItem?.editorStatus) !== 'completed'
         ) {
-            const recipients = await User.find({ role: { $in: ['admin', 'receptionist'] } }).lean()
+            const recipients = await User.find(usersWithRoleFilter('admin', 'receptionist')).lean()
             await Promise.all(
                 (recipients as any[]).map(async (user) => {
                     const recipientId = String(user._id)
@@ -333,7 +334,7 @@ export async function PUT(
             normalizeStatus(existingItem?.photographerStatus) !== 'completed' &&
             !hasAssignment(existingItem?.editor)
         ) {
-            const recipients = await User.find({ role: { $in: ['admin', 'receptionist'] } }).lean()
+            const recipients = await User.find(usersWithRoleFilter('admin', 'receptionist')).lean()
             await Promise.all(
                 (recipients as any[]).map(async (user) => {
                     const recipientId = String(user._id)

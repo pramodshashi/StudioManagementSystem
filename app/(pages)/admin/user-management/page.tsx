@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import React, { useEffect, useMemo, useState } from "react";
-import { Camera, Headset, PenTool, Plus, Shield, Users } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Plus, Users } from "lucide-react";
 import axios from "axios";
 import { toast } from "sonner";
 
-import { UserListCard } from "@/components/user-list-card";
 import type { UserListItem, UserRole } from "@/components/user-card";
 import UserUpdateForm from "@/components/user-update-form";
 import DeleteUserModal from "@/components/delete-user-modal";
@@ -100,22 +99,7 @@ export default function UserManagementPage() {
     };
   }, []);
 
-  const usersByRole = useMemo(() => {
-    const grouped: Record<UserRole, UserListItem[]> = {
-      admin: [],
-      receptionist: [],
-      editor: [],
-      photographer: [],
-    };
 
-    for (const user of users) {
-      for (const role of user.roles ?? (user.role ? [user.role] : [])) {
-        grouped[role].push(user);
-      }
-    }
-
-    return grouped;
-  }, [users]);
 
   return (
     <div className={PAGE_CONTENT}>
@@ -147,39 +131,60 @@ export default function UserManagementPage() {
           Loading users...
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
-          <UserListCard
-            role="admin"
-            icon={Shield}
-            users={usersByRole.admin}
-            onViewUserAction={(u) => setViewingUser(u)}
-            onEditUserAction={(u) => setEditingUser(u)}
-            onDeleteUserAction={(u) => setDeletingUser(u)}
-          />
-          <UserListCard
-            role="receptionist"
-            icon={Headset}
-            users={usersByRole.receptionist}
-            onViewUserAction={(u) => setViewingUser(u)}
-            onEditUserAction={(u) => setEditingUser(u)}
-            onDeleteUserAction={(u) => setDeletingUser(u)}
-          />
-          <UserListCard
-            role="editor"
-            icon={PenTool}
-            users={usersByRole.editor}
-            onViewUserAction={(u) => setViewingUser(u)}
-            onEditUserAction={(u) => setEditingUser(u)}
-            onDeleteUserAction={(u) => setDeletingUser(u)}
-          />
-          <UserListCard
-            role="photographer"
-            icon={Camera}
-            users={usersByRole.photographer}
-            onViewUserAction={(u) => setViewingUser(u)}
-            onEditUserAction={(u) => setEditingUser(u)}
-            onDeleteUserAction={(u) => setDeletingUser(u)}
-          />
+        <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xs">
+          <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
+            <div>
+              <h2 className="text-sm font-semibold text-gray-900">All Users</h2>
+              <p className="mt-1 text-xs text-gray-500">{users.length} user{users.length === 1 ? "" : "s"} · Users are listed once with all assigned roles.</p>
+            </div>
+          </div>
+          {users.length === 0 ? (
+            <div className="px-5 py-12 text-center text-sm text-gray-500">No users found.</div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">User</th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Assigned Roles</th>
+                    <th scope="col" className="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 bg-white">
+                  {users.map((user) => {
+                    const name = `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || user.email || "User";
+                    const assignedRoles = user.roles?.length ? user.roles : user.role ? [user.role] : [];
+                    return (
+                      <tr key={user.id} className="hover:bg-gray-50/80">
+                        <td className="whitespace-nowrap px-6 py-4">
+                          <button type="button" onClick={() => setViewingUser(user)} className="text-left">
+                            <span className="block text-sm font-medium text-gray-900 hover:text-[#1d3658]">{name}</span>
+                            <span className="mt-1 block text-xs text-gray-500">{user.email}</span>
+                          </button>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="flex flex-wrap gap-2">
+                            {assignedRoles.length ? assignedRoles.map((role) => (
+                              <span key={role} className="inline-flex items-center rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-700">
+                                {role.charAt(0).toUpperCase() + role.slice(1)}
+                              </span>
+                            )) : <span className="text-sm text-gray-400">No roles assigned</span>}
+                          </div>
+                        </td>
+                        <td className="whitespace-nowrap px-6 py-4 text-right">
+                          <div className="inline-flex items-center gap-2">
+                            <button type="button" onClick={() => setViewingUser(user)} className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50">View</button>
+                            <button type="button" onClick={() => setEditingUser(user)} className="rounded-lg bg-[#1d3658] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#152843]">Edit</button>
+                            <button type="button" onClick={() => setDeletingUser(user)} className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">Delete</button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 

@@ -242,26 +242,27 @@ export default function UserUpdateForm({ user, onClose, onUpdated }: Props) {
                 )}
               </div>
 
-              {/* Multiple roles */}
-              <fieldset className="space-y-3">
-                <legend className="block text-sm font-medium text-black">Assigned Roles</legend>
-                <p className="text-xs text-gray-500">The user receives the combined access of every selected role.</p>
-                <div className="grid grid-cols-2 gap-3">
-                  {ALL_ROLES.map((r) => (
-                    <label key={r} className="flex items-center gap-2 rounded-lg border border-[#e5e7eb] bg-[#f6f7f9] px-3 py-3 text-sm text-black">
-                      <input
-                        type="checkbox"
-                        checked={roles.includes(r)}
-                        onChange={(e) => setRoles((current) => e.target.checked ? [...current, r] : current.filter((item) => item !== r))}
-                        className="h-4 w-4 accent-[#1d3658]"
-                      />
-                      <span>{r.charAt(0).toUpperCase() + r.slice(1)}</span>
-                    </label>
-                  ))}
-                </div>
+              {/* Multi-select role dropdown */}
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-black">Assigned Roles</label>
+                <details className="group relative">
+                  <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between rounded-[10px] border border-[#e5e7eb] bg-[#f6f7f9] px-3 py-2 text-sm text-black [&::-webkit-details-marker]:hidden">
+                    <span className="pr-3">{roles.length ? roles.map((r) => r.charAt(0).toUpperCase() + r.slice(1)).join(', ') : 'Select roles'}</span>
+                    <span className="text-xs text-gray-500">▾</span>
+                  </summary>
+                  <div className="absolute z-20 mt-1 w-full rounded-xl border border-gray-200 bg-white p-2 shadow-lg">
+                    {ALL_ROLES.map((r) => (
+                      <label key={r} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-800 hover:bg-gray-50">
+                        <input type="checkbox" checked={roles.includes(r)} onChange={(e) => setRoles((current) => e.target.checked ? [...current, r] : current.filter((item) => item !== r))} className="h-4 w-4 accent-[#1d3658]" />
+                        <span>{r.charAt(0).toUpperCase() + r.slice(1)}</span>
+                      </label>
+                    ))}
+                  </div>
+                </details>
+                <p className="text-xs text-gray-500">Select multiple roles. The user receives the combined access of all selected roles.</p>
                 {roles.length === 0 && <p className="text-sm text-red-600">Select at least one role.</p>}
                 {fieldErrors.roles?.[0] && <p className="text-sm text-red-600" role="alert">{fieldErrors.roles[0]}</p>}
-              </fieldset>
+              </div>
 
               {/* Actions */}
               <div className={`${LIST_FORM_ACTIONS} pt-1`}>

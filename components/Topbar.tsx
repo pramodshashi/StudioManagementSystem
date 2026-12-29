@@ -10,6 +10,7 @@ import type { AuthUser } from '@/hooks/use-auth-session'
 import { useLogout } from '@/hooks/use-logout'
 import { getLoginUrl } from '@/lib/auth-redirect'
 import { LIST_PAGE_HEADER_ACTION } from '@/lib/list-page-styles'
+import { getNotificationUrl } from '@/lib/notification-link'
 
 type TopbarProps = {
     user?: AuthUser | null
@@ -31,7 +32,6 @@ export default function Topbar({ user }: TopbarProps) {
         [user?.firstName, user?.lastName],
     )
     const roles = user?.roles?.length ? user.roles : user?.role ? [user.role] : []
-    const hasRole = (candidate: string) => roles.includes(candidate)
     const isLoggedIn = Boolean(user?.id)
 
     const initials = useMemo(() => {
@@ -103,37 +103,17 @@ export default function Topbar({ user }: TopbarProps) {
                                 {notifications.length === 0 ? (
                                     <div className="px-4 py-8 text-center text-sm text-gray-400">No notifications yet</div>
                                 ) : (
-                                    notifications.map((n) => (
+                                    notifications.map((n) => {
+                                        const url = getNotificationUrl(n, roles)
+                                        return (
                                         <div
                                             key={n._id}
-                                            className={`px-4 py-3 ${n.read ? 'bg-white' : 'bg-purple-50'} ${(hasRole('editor') && n.data?.itemId) ||
-                                                (hasRole('photographer') && n.data?.orderId) ||
-                                                ((hasRole('admin') || hasRole('receptionist')) && n.data?.orderId)
-                                                ? 'cursor-pointer hover:bg-gray-50'
-                                                : ''
-                                                }`}
+                                            className={`px-4 py-3 ${n.read ? 'bg-white' : 'bg-purple-50'} ${url ? 'cursor-pointer hover:bg-gray-50' : ''}`}
                                             onClick={() => {
-                                                if (hasRole('editor') && n.data?.itemId && n.data?.orderId) {
-                                                    markAllRead()
-                                                    setNotifOpen(false)
-                                                    if (n.data?.itemType === 'sitting') {
-                                                        router.push(`/editor/item/${n.data.itemId}?orderId=${n.data.orderId}`)
-                                                    } else {
-                                                        router.push(`/editor/editing-queue`)
-                                                    }
-                                                } else if (hasRole('photographer') && n.data?.orderId) {
-                                                    markAllRead()
-                                                    setNotifOpen(false)
-                                                    const url = n.data?.itemId
-                                                        ? `/photographer/orders/${n.data.orderId}?sittingId=${n.data.itemId}`
-                                                        : `/photographer/orders/${n.data.orderId}`
-                                                    router.push(url)
-
-                                                } else if ((hasRole('admin') || hasRole('receptionist')) && n.data?.orderId) {
-                                                    markAllRead()
-                                                    setNotifOpen(false)
-                                                    router.push(`${hasRole('admin') ? '/admin' : '/receptionist'}/orders/${n.data.orderId}`)
-                                                }
+                                                if (!url) return
+                                                markAllRead()
+                                                setNotifOpen(false)
+                                                router.push(url)
                                             }}
                                         >
                                             <div className="flex items-start gap-2">
@@ -145,8 +125,8 @@ export default function Topbar({ user }: TopbarProps) {
                                                 </div>
                                             </div>
                                         </div>
-
-                                    ))
+                                        )
+                                    })
                                 )}
                             </div>
                         </div>

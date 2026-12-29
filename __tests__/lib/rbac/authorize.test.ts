@@ -1,4 +1,4 @@
-import { getPermissionsForRoles, hasPermission, normalizeRoles } from '@/lib/rbac/authorize'
+import { getPermissionsForRoles, hasPermission, normalizeRoles, usersWithRoleFilter } from '@/lib/rbac/authorize'
 import { Permission } from '@/lib/rbac/permissions'
 import { isRoleAuthorizedForPath } from '@/lib/role-guard'
 
@@ -22,5 +22,15 @@ describe('multi-role authorization', () => {
 
   it('keeps admin superuser access', () => {
     expect(isRoleAuthorizedForPath({ pathname: '/editor/editing-queue', roles: ['admin'] })).toBe(true)
+  })
+
+  it('finds users by any assigned role, using the legacy role only when roles is missing or empty', () => {
+    expect(usersWithRoleFilter('admin', 'receptionist')).toEqual({
+      $or: [
+        { roles: { $in: ['admin', 'receptionist'] } },
+        { role: { $in: ['admin', 'receptionist'] }, roles: { $exists: false } },
+        { role: { $in: ['admin', 'receptionist'] }, roles: { $size: 0 } },
+      ],
+    })
   })
 })

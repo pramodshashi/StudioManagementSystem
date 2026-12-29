@@ -1,4 +1,5 @@
 import { User } from '@/lib/models/User'
+import { usersWithRoleFilter } from '@/lib/rbac/authorize'
 import { connectDB } from '@/lib/db'
 
 export async function getAllUsers() {
@@ -8,7 +9,7 @@ export async function getAllUsers() {
 
 export async function getUsersByRole(role: string) {
   await connectDB()
-  return User.find({ $or: [{ roles: role }, { role, roles: { $exists: false } }, { roles: { $size: 0 }, role }] }).select('firstName lastName roles role').lean()
+  return User.find(usersWithRoleFilter(role)).select('firstName lastName roles role').lean()
 }
 
 export async function getUserById(id: string) {

@@ -24,10 +24,10 @@ export async function POST(request: NextRequest) {
 
         await connectDB()
 
-        // Find the sitting and verify it belongs to the photographer
+        // Photographers can only update their own sittings; admins can update any.
         const sitting = await Sitting.findOne({
             sittingId: sittingId,
-            photographer: photographerId
+            ...(auth.session.roles.some((role) => role === 'admin') ? {} : { photographer: photographerId }),
         })
 
         if (!sitting) {

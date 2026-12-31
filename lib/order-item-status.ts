@@ -62,3 +62,16 @@ export function computeSittingItemStatus(sitting: {
         hasEditor: hasAssignment(sitting.editor),
     })
 }
+
+/** Items still holding an order back. Cancelled items don't count. */
+export function getUnfinishedItems<T extends { status?: string | null }>(items: T[]): T[] {
+    return items.filter((item) => !['completed', 'cancelled'].includes(normalizeTaskStatus(item.status)))
+}
+
+/** An order can be completed once every item is completed or cancelled, with at least one completed. */
+export function isOrderReadyToComplete(items: { status?: string | null }[]): boolean {
+    return (
+        getUnfinishedItems(items).length === 0 &&
+        items.some((item) => normalizeTaskStatus(item.status) === 'completed')
+    )
+}

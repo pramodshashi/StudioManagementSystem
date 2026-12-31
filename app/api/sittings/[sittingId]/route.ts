@@ -89,11 +89,12 @@ export async function PUT(
             else $unset.photographer = 1;
         }
         if (editor !== undefined) {
-            if (editor) $set.editor = editor;
-            if ($set.editor && $set.editor.toString() !== existingSitting.editor?.toString()) {
-                $set.editorAssignedAt = new Date()
-            }
-            else $unset.editor = 1;
+            if (editor) {
+                $set.editor = editor
+                if (editor.toString() !== existingSitting.editor?.toString()) {
+                    $set.editorAssignedAt = new Date()
+                }
+            } else $unset.editor = 1;
         }
 
         const updateQuery: any = {}

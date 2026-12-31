@@ -1,10 +1,10 @@
 "use client"
 import { LIST_STATS_GRID, PAGE_CONTENT } from "@/lib/list-page-styles";
 import { useEffect, useState } from 'react';
-import { StatCard } from '../../../components/StatCard';
+import { StatCard } from '@/components/StatCard';
 import { useRouter } from 'next/navigation';
-import { OrderTypeSummaryChart } from '../../../components/OrderTypeSummaryChart';
-import { RecentActivity } from '../../../components/RecentActivity';
+import { OrderTypeSummaryChart } from '@/components/OrderTypeSummaryChart';
+import { RecentActivity } from '@/components/RecentActivity';
 import { RevenueChart } from '@/components/RevenueChart';
 import { WorkProgressChart } from '@/components/WorkProgressChart';
 
@@ -54,7 +54,7 @@ interface DashboardData {
   recentActivity: RecentOrder[];
 }
 
-export default function Home() {
+export function AdminWidgets() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();

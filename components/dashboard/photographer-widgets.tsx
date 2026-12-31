@@ -4,7 +4,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
-import { CalendarModal } from "./components/CalendarModal";
+import { CalendarModal } from "@/app/(pages)/photographer/components/CalendarModal";
 import { PAGE_CONTENT } from "@/lib/list-page-styles";
 
 // --- Icons ---
@@ -191,7 +191,7 @@ function ActivityDot({ type }: { type: string }) {
 }
 
 // --- Main Page ---
-export default function PhotographerDashboardPage() {
+export function PhotographerWidgets() {
   const router = useRouter();
   const [showCalendarModal, setShowCalendarModal] = useState(false);
   const [allSittings, setAllSittings] = useState<SittingData[]>([]);

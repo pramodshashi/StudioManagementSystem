@@ -45,7 +45,7 @@ type NavItem = {
 
 const navItems: NavItem[] = [
 
-    { title: 'Dashboard', href: '/admin', icon: LayoutDashboard, roles: ['admin'] },
+    { title: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['admin', 'receptionist', 'photographer', 'editor'] },
     // { title: 'Sittings Management', href: '/admin/sittings', icon: Camera, roles: ['admin'] },
     // { title: 'Services & Pricing', href: '/admin/services', icon: Tag, roles: ['admin'] },
     // { title: 'Editing Management', href: '/admin/editing', icon: Wand2, roles: ['admin'] },
@@ -63,18 +63,15 @@ const navItems: NavItem[] = [
     { title: 'System Settings', href: '/admin/settings', icon: Settings, roles: ['admin'] },
 
 
-    { title: 'Dashboard', href: '/receptionist', icon: LayoutDashboard, roles: ['receptionist'] },
     { title: 'Orders', href: '/receptionist/orders', icon: CalendarPlus, roles: ['receptionist'] },
     { title: 'Sitting Management', href: '/receptionist/sitting-management', icon: CalendarDays, roles: ['receptionist'] },
     { title: 'Client Management', href: '/receptionist/client-management', icon: BookUser, roles: ['receptionist'] },
     { title: 'Media Source Links', href: '/receptionist/media-source-links', icon: Upload, roles: ['receptionist'] },
 
-    { title: 'Dashboard', href: '/photographer', icon: LayoutDashboard, roles: ['photographer'] },
     { title: 'My Sittings', href: '/photographer/my-sittings', icon: Camera, roles: ['photographer'] },
     //{ title: 'Upload Raw Photos', href: '/photographer/upload-photos', icon: Upload, roles: ['photographer'] },
     //{ title: 'Equipment Availability', href: '/photographer/equipment-status', icon: Aperture, roles: ['photographer'] },
 
-    { title: 'Dashboard', href: '/editor', icon: LayoutDashboard, roles: ['editor'] },
     { title: 'Editing Queue', href: '/editor/editing-queue', icon: ListTodo, roles: ['editor'] },
     { title: 'Upload Edited Media', href: '/editor/upload-edited-media', icon: ImagePlus, roles: ['editor'] },
     // {
@@ -139,17 +136,7 @@ export function Sidebar({ collapsed, setCollapsed, roles = [] }: { collapsed: bo
             <nav className="flex-1 overflow-y-auto py-4 px-3">
                 <ul className="space-y-1">
                     {filteredNavItems.map((item) => {
-                        let isActive;
-                        if (
-                            item.href === '/admin' ||
-                            item.href === '/receptionist' ||
-                            item.href === '/photographer' ||
-                            item.href === '/editor'
-                        ) {
-                            isActive = pathname === item.href;
-                        } else {
-                            isActive = pathname.startsWith(item.href) && pathname !== '/admin';
-                        }
+                        const isActive = pathname.startsWith(item.href);
                         const IconComponent = item.icon;
                         return (
                             <li key={item.href}>

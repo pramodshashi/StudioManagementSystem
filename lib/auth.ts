@@ -16,12 +16,8 @@ export type AuthTokenPayload = {
 
 export function getRedirectPathForRoles(roles: unknown, legacyRole?: unknown): string {
   const normalized = normalizeRoles(roles, legacyRole)
-  // A deterministic landing page only; this does not limit the other assigned roles.
-  if (normalized.some((role) => role === 'admin')) return '/admin'
-  if (normalized.some((role) => role === 'receptionist')) return '/receptionist'
-  if (normalized.some((role) => role === 'photographer')) return '/photographer'
-  if (normalized.some((role) => role === 'editor')) return '/editor'
-  return '/'
+  // Every role shares one dashboard, which picks its widgets from the user's roles.
+  return normalized.length > 0 ? '/dashboard' : '/'
 }
 
 export function getRedirectPathForRole(role: unknown): string {

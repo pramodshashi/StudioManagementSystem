@@ -45,7 +45,7 @@ interface DashboardStats {
   workProgress: WorkProgress;
 }
 
-export default function EditorDashboard() {
+export function EditorWidgets() {
   const [showPendingModal, setShowPendingModal] = useState(false);
   const [showInProgressModal, setShowInProgressModal] = useState(false);
   const [showCompletedModal, setShowCompletedModal] = useState(false);

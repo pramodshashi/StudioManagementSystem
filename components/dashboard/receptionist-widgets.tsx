@@ -76,7 +76,8 @@ interface DashboardData {
 	weeklyRevenue: RevenueDataPoint[];
 }
 
-export default function ReceptionistDashboardPage() {
+/** `showRevenue` is off when the admin widgets, which show the same revenue figures, are on the page too. */
+export function ReceptionistWidgets({ showRevenue = true }: { showRevenue?: boolean }) {
 	const router = useRouter();
 	const [data, setData] = useState<DashboardData | null>(null);
 	const [loading, setLoading] = useState(true);
@@ -277,7 +278,7 @@ export default function ReceptionistDashboardPage() {
 		<div className={PAGE_CONTENT}>
 			{/* Stats */}
 			<section>
-				<div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+				<div className={`grid grid-cols-1 gap-6 sm:grid-cols-2 ${showRevenue ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
 					<StatCard
 						title="Today's New Orders"
 						value={loading ? "..." : (stats?.todayNewOrders ?? 0)}
@@ -298,13 +299,15 @@ export default function ReceptionistDashboardPage() {
 						onClick={() => setShowNewClientsModal(true)}
 					/>
 
-					<StatCard
-						title="Today's Profit"
-						value={loading ? "..." : `LKR ${(stats?.todayProfit ?? 0).toLocaleString()}`}
-						icon="CreditCard"
-						color="info"
-						delay={100}
-					/>
+					{showRevenue && (
+						<StatCard
+							title="Today's Profit"
+							value={loading ? "..." : `LKR ${(stats?.todayProfit ?? 0).toLocaleString()}`}
+							icon="CreditCard"
+							color="info"
+							delay={100}
+						/>
+					)}
 
 					<StatCard
 						title="Pending Orders"
@@ -320,7 +323,7 @@ export default function ReceptionistDashboardPage() {
 
 			{/* Sittings + Payment collection */}
 			<section>
-				<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+				<div className={`grid grid-cols-1 gap-6 ${showRevenue ? "lg:grid-cols-2" : ""}`}>
 					{/* Today's Sittings */}
 					<div className="bg-white rounded-2xl shadow-2xs border border-gray-100">
 						<div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
@@ -392,7 +395,7 @@ export default function ReceptionistDashboardPage() {
 						</div>
 					</div>
 
-					<RevenueChart data={data?.weeklyRevenue ?? []} />
+					{showRevenue && <RevenueChart data={data?.weeklyRevenue ?? []} />}
 				</div>
 			</section>
 

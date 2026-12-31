@@ -17,12 +17,20 @@ import {
   ListUploadAction,
   ListViewAction,
 } from '@/components/list-table-actions';
-import { StatusBadge } from '@/components/status-badge';
+import { formatWorkflowStatusLabel, StatusBadge } from '@/components/status-badge';
+import { getUnfinishedItems, isOrderReadyToComplete } from '@/lib/order-item-status';
 import { LIST_TD, LIST_TH, LIST_TABLE, LIST_TABLE_HEAD, LIST_TABLE_INNER, LIST_TABLE_WRAPPER, LIST_PAGE_HEADER, LIST_PAGE_HEADER_ACTION, LIST_PAGE_HEADER_CANCEL, LIST_PAGE_HEADER_SECONDARY, LIST_PAGE_FAILURE_ACTION, LIST_INFO_ROW, LIST_INFO_FIELD, PAGE_CONTENT } from '@/lib/list-page-styles';
 import SittingForm, { SittingFormValues } from '@/components/sittings-form';
 import MediaForm, { MediaFormValues } from '@/components/media-form';
 import ExtraCopyForm, { ExtraCopyFormValues } from '@/components/extra-copy-form';
 import FramingForm, { FramingFormValues } from '@/components/framing-form';
+const ITEM_ENDPOINTS: Record<string, string> = {
+    Sittings: 'sittings',
+    Media: 'media',
+    'Extra Copies': 'extra-copies',
+    Frames: 'framings',
+};
+
 interface OrderItem {
     type: string;
     item: string;
@@ -272,7 +280,7 @@ export default function OrderDetailsPage() {
 
     useEffect(() => {
         if (order) {
-            setHasUrgentItem(order.items.every(item => item.status === "completed"));
+            setHasUrgentItem(isOrderReadyToComplete(order.items));
         }
     }, [order]);
 
@@ -439,7 +447,7 @@ export default function OrderDetailsPage() {
                 priority: "normal"
             }));
         }
-        const allItemsCompleted = order.items.every(item => item.status === "completed");
+        const allItemsCompleted = isOrderReadyToComplete(order.items);
         setHasUrgentItem(allItemsCompleted);
         try {
             setUpdatingStatus(true);
@@ -472,7 +480,7 @@ export default function OrderDetailsPage() {
 
         try {
             // Check if all items are completed
-            const allCompleted = order.items.every(item => item.status === 'completed');
+            const allCompleted = isOrderReadyToComplete(order.items);
 
             if (allCompleted && order.status !== 'completed' && order.status !== 'closed') {
                 // Auto-update main order status to completed
@@ -532,12 +540,12 @@ export default function OrderDetailsPage() {
                 const refreshed = await axios.get(`/api/orders?orderId=${orderId}`);
                 if (refreshed.data.success) {
                     const orderData = refreshed.data.data;
-                    const allCompleted = [
+                    const allCompleted = isOrderReadyToComplete([
                         ...(orderData.sittings ?? []),
                         ...(orderData.media ?? []),
                         ...(orderData.extraCopies ?? []),
                         ...(orderData.framings ?? []),
-                    ].every((item: { status?: string }) => item.status === 'completed');
+                    ]);
                     const currentStatus = orderData.status || 'pending';
                     if (allCompleted && currentStatus !== 'completed' && currentStatus !== 'closed') {
                         await updateOrderStatus('completed');
@@ -550,6 +558,12 @@ export default function OrderDetailsPage() {
         } finally {
             setUpdatingItem(false);
         }
+    };
+
+    const changeItemStatus = async (item: OrderItem, status: string) => {
+        const endpoint = ITEM_ENDPOINTS[item.type];
+        if (!endpoint || !item.originalId || status === item.status) return;
+        await persistItemUpdate(endpoint, item.originalId, { status });
     };
 
     const handleSaveSitting = async (values: SittingFormValues) => {
@@ -992,7 +1006,21 @@ export default function OrderDetailsPage() {
                                         </td>
                                         <td className={`${LIST_TD} text-center`}>
                                             <div className="flex justify-center">
-                                                <StatusBadge status={item.status || 'pending'} />
+                                                {order?.status === 'completed' || order?.status === 'closed' || order?.status === 'cancelled' ? (
+                                                    <StatusBadge status={item.status || 'pending'} />
+                                                ) : (
+                                                    <select
+                                                        aria-label={`Status of ${item.originalId}`}
+                                                        value={item.status || 'pending'}
+                                                        disabled={updatingItem}
+                                                        onChange={(e) => changeItemStatus(item, e.target.value)}
+                                                        className="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs font-semibold text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#1d3658] disabled:opacity-50"
+                                                    >
+                                                        {['pending', 'in-progress', 'completed', 'cancelled'].map((s) => (
+                                                            <option key={s} value={s}>{formatWorkflowStatusLabel(s)}</option>
+                                                        ))}
+                                                    </select>
+                                                )}
                                             </div>
                                         </td>
                                         <td className={`${LIST_TD} text-left whitespace-nowrap text-gray-600`}>{item.requestedDate}</td>
@@ -1066,6 +1094,14 @@ export default function OrderDetailsPage() {
                             );
                         })}
                     </div>
+
+                    {order && order.status !== 'completed' && order.status !== 'closed' && !hasUrgentItem && (
+                        <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                            {getUnfinishedItems(order.items).length > 0
+                                ? `To complete this order, first complete: ${getUnfinishedItems(order.items).map((i) => `${i.type} ${i.originalId}`).join(', ')}.`
+                                : 'This order has no completed items.'}
+                        </p>
+                    )}
 
                     {statusError && (
                         <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

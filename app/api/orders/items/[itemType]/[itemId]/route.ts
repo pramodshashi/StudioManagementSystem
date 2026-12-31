@@ -9,7 +9,8 @@ import { User } from '@/lib/models/User'
 import { usersWithRoleFilter } from '@/lib/rbac/authorize'
 import { Notification } from '@/lib/models/Notifications'
 import { pusherServer } from '@/lib/pusher'
-import { computeAutoStatus, normalizeTaskStatus, type TaskStatus } from '@/lib/order-item-status'
+import { computeAutoStatus, isOrderReadyToComplete, normalizeTaskStatus, type TaskStatus } from '@/lib/order-item-status'
+import { requireRole } from '@/lib/rbac/serverGuard'
 
 type RequestedDateDoc = {
     requestedDate?: Date | string | null
@@ -19,6 +20,21 @@ const normalizeStatus = normalizeTaskStatus
 const hasAssignment = (value?: any) => Boolean(value && String(value).trim())
 
 const ITEM_TYPES_REQUIRING_EDITED_LINK = new Set(['sittings', 'media', 'extra-copies'])
+
+const OFFICE_ITEM_STATUSES = ['pending', 'in-progress', 'completed', 'cancelled']
+
+/** Keeps the assigned staff's own statuses in step when the office sets an item's status directly. */
+async function syncStaffStatuses(itemType: string, itemId: string, status: string) {
+    const assigned = { $ne: null }
+    if (itemType === 'sittings') {
+        await Sitting.updateOne({ sittingId: itemId, photographer: assigned }, { $set: { photographerStatus: status } })
+        await Sitting.updateOne({ sittingId: itemId, editor: assigned }, { $set: { editorStatus: status } })
+    } else if (itemType === 'media') {
+        await Media.updateOne({ mediaId: itemId, editor: assigned }, { $set: { editorStatus: status } })
+    } else if (itemType === 'extra-copies') {
+        await ExtraCopy.updateOne({ extraCopyId: itemId, editor: assigned }, { $set: { editorStatus: status } })
+    }
+}
 
 async function assertEditedLinkBeforeEditorComplete(
     itemType: string,
@@ -113,6 +129,16 @@ export async function PUT(
         const { itemType, itemId } = await params
         const body = await req.json()
 
+        // A body holding only `status` is the office setting the item's status from the order page.
+        const isOfficeStatusChange = Object.keys(body).length === 1 && 'status' in body
+        if (isOfficeStatusChange) {
+            const access = await requireRole('receptionist')
+            if (!access.ok) return access.response
+            if (!OFFICE_ITEM_STATUSES.includes(body.status)) {
+                return NextResponse.json({ error: 'Invalid status' }, { status: 400 })
+            }
+        }
+
         const completeGuard = await assertEditedLinkBeforeEditorComplete(itemType, itemId, body)
         if (completeGuard) return completeGuard
 
@@ -122,6 +148,8 @@ export async function PUT(
             body,
         )
         if (photographerCompleteGuard) return photographerCompleteGuard
+
+        if (isOfficeStatusChange) await syncStaffStatuses(itemType, itemId, body.status)
 
         let updatedItem
         let existingItem: any = null
@@ -287,11 +315,11 @@ export async function PUT(
             ? new Date(Math.max(...requestedDates.map(d => d.getTime())))
             : undefined
 
-        const hasUrgent = [...sittings, ...media, ...extraCopies, ...framings].some((item: any) => item.priority === "urgent" || item.status != "completed");
+        const readyToComplete = isOrderReadyToComplete([...sittings, ...media, ...extraCopies, ...framings] as { status?: string }[]);
         const orderDoc = await Order.findOne({ orderId });
         const update: any = { dueDate: newDueDate };
         if (orderDoc?.status !== "closed") {
-            if (!hasUrgent) {
+            if (readyToComplete) {
                 update.status = "completed";
             } else if (orderDoc && orderDoc.status === "completed") {
                 update.status = "pending";

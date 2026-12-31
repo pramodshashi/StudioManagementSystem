@@ -1,26 +1,22 @@
 import { getSidebarItems } from '@/lib/sidebar-nav'
 
 const items = [
-  { title: 'Dashboard', href: '/admin', roles: ['admin'] },
+  { title: 'Dashboard', href: '/dashboard', roles: ['admin', 'receptionist', 'editor'] },
   { title: 'Orders', href: '/admin/orders', roles: ['admin'] },
-  { title: 'Dashboard', href: '/receptionist', roles: ['receptionist'] },
   { title: 'Orders', href: '/receptionist/orders', roles: ['receptionist'] },
-  { title: 'Dashboard', href: '/editor', roles: ['editor'] },
   { title: 'Editing Queue', href: '/editor/editing-queue', roles: ['editor'] },
 ]
 const summary = (roles: string[]) => getSidebarItems(items, roles).map((i) => `${i.title} ${i.href}`)
 
 describe('getSidebarItems', () => {
-  it('leaves a single-role menu unchanged', () => {
-    expect(summary(['receptionist'])).toEqual(['Dashboard /receptionist', 'Orders /receptionist/orders'])
+  it('shows only the pages of a single role', () => {
+    expect(summary(['receptionist'])).toEqual(['Dashboard /dashboard', 'Orders /receptionist/orders'])
   })
 
-  it('lists shared pages once and labels each dashboard for several roles', () => {
+  it('lists the dashboard and shared pages once for several roles', () => {
     expect(summary(['receptionist', 'editor', 'admin'])).toEqual([
-      'Admin Dashboard /admin',
+      'Dashboard /dashboard',
       'Orders /admin/orders',
-      'Receptionist Dashboard /receptionist',
-      'Editor Dashboard /editor',
       'Editing Queue /editor/editing-queue',
     ])
   })

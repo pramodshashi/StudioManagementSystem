@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
+import { SYSTEM_NAME } from '@/lib/brand'
 
-const DEFAULT_SUBTITLE = "PhotoStudio Management System";
+const DEFAULT_SUBTITLE = SYSTEM_NAME;
 
 type PageHeaderIcon = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 

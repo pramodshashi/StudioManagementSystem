@@ -1,4 +1,5 @@
 import "./globals.css";
+import { SYSTEM_NAME } from '@/lib/brand'
 import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { headers } from "next/headers";
@@ -8,7 +9,7 @@ import { AppToaster } from "@/components/providers/AppToaster";
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 export const metadata = {
-  title: "Photography Studio Management System",
+  title: SYSTEM_NAME,
   description: "An industrial project lead by Mrs.Thilini Lakshika",
 };
 

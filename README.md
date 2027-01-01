@@ -1,4 +1,4 @@
-# Photography Studio Management System (PSMS)
+# Sahasra Studio Management System (PSMS)
 
 A full-stack Next.js app for managing a photography studio with role-based dashboards (admin, editor, photographer, receptionist), client and order workflows, sittings, billing, and reporting.
 

@@ -138,7 +138,7 @@ export default function SignupForm() {
             id="email"
             name="email"
             type="email"
-            placeholder="john@photostudio.com"
+            placeholder="john@example.com"
             autoComplete="email"
             className="w-full h-[44px] px-3 text-base text-black bg-[#f6f7f9] border border-[#e5e7eb] rounded-[10px] placeholder:text-[#999] focus:outline-none focus:ring-2 focus:ring-[#1d3658] focus:border-transparent"
           />

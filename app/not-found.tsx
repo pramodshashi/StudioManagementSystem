@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { SYSTEM_NAME } from '@/lib/brand'
 import { cookies } from 'next/headers'
 import { Camera, ArrowLeft, Search } from 'lucide-react'
 
@@ -57,7 +58,7 @@ export default async function NotFound() {
 
         {/* Fun footer */}
         <p className="mt-10 text-xs text-gray-400">
-          Error 404 &bull; Photography Studio Management System
+          Error 404 &bull; {SYSTEM_NAME}
         </p>
       </div>
     </div>

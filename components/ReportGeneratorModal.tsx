@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { STUDIO_NAME, getPrintLogoHTML } from '@/lib/brand'
 import Modal from '@/components/Modal'
 import { formatPrice } from '@/lib/utils'
 import { LIST_PAGE_HEADER_ACTION, LIST_PAGE_HEADER_CANCEL } from '@/lib/list-page-styles'
@@ -379,7 +380,7 @@ const getFullHTML = (title: string, bodyContent: string, from: string, to: strin
   <div class="report-container">
     <div class="header">
       <div class="header-left">
-        <h2>📷 ${escapeHtml(studioName)}</h2>
+        <h2>${getPrintLogoHTML()}${escapeHtml(studioName)}</h2>
         <p>Professional Photography Services</p>
       </div>
       <div class="header-right">
@@ -423,7 +424,7 @@ export default function ReportGeneratorModal({
 }: ReportGeneratorModalProps) {
   const [selected, setSelected] = useState<ReportOption | null>(null)
   const [orderTypeFilter, setOrderTypeFilter] = useState<OrderTypeFilter>('all')
-  const [studioName, setStudioName] = useState('Photography Studio')
+  const [studioName, setStudioName] = useState(STUDIO_NAME)
 
   const generatedDate = useMemo(() => new Date().toLocaleString(), [show])
 

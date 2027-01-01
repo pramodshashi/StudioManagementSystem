@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { SYSTEM_NAME } from '@/lib/brand'
 import { usePathname, useRouter } from "next/navigation";
 import axios from "axios";
 import {
@@ -372,7 +373,7 @@ export default function ClientProfilePage({ clientId }: { clientId: string }) {
           </button>
           <div>
             <h1 className="text-lg font-bold text-gray-900">Client Profile</h1>
-            <p className="text-xs text-gray-500">PhotoStudio Management System</p>
+            <p className="text-xs text-gray-500">{SYSTEM_NAME}</p>
           </div>
         </div>
       </div>

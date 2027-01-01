@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react';
+import { STUDIO_NAME, getPrintLogoHTML } from '@/lib/brand'
 import { toast } from 'sonner';
 import Modal from '@/components/Modal';
 import { formatPrice } from '@/lib/utils';
@@ -61,7 +62,7 @@ export default function PrintModal({ show, setShow, order }: PrintModalProps) {
         return `
             <div class="header">
                 <div class="header-left">
-                    ${includeLogo ? `<h2>📷 ${studioInfo.studioName || 'Studio'}</h2>` : ''}
+                    ${includeLogo ? `<h2>${getPrintLogoHTML()}${studioInfo.studioName || STUDIO_NAME}</h2>` : ''}
                     <p>Professional Photography Services</p>
                     ${studioInfo.phone ? `<p>Phone: ${studioInfo.phone}</p>` : ''}
                     ${studioInfo.email ? `<p>Email: ${studioInfo.email}</p>` : ''}
@@ -137,7 +138,7 @@ export default function PrintModal({ show, setShow, order }: PrintModalProps) {
             
             <div class="footer">
                 <p>Thank you for your business!</p>
-                <p>${studioInfo.studioName || 'Studio'} - Professional Photography Services</p>
+                <p>${studioInfo.studioName || STUDIO_NAME} - Professional Photography Services</p>
                 ${studioInfo.email || studioInfo.phone ? `<p>For inquiries, please contact us at ${[studioInfo.email, studioInfo.phone].filter(Boolean).join(' or ')}</p>` : ''}
             </div>
         `;
@@ -416,6 +417,12 @@ export default function PrintModal({ show, setShow, order }: PrintModalProps) {
                 doc.open();
                 doc.write(fullHTML);
                 doc.close();
+
+                // The logo must be loaded before printing, or it is missing from the PDF
+                const logo = doc.images[0];
+                if (logo && !logo.complete) {
+                    await new Promise((resolve) => { logo.onload = logo.onerror = resolve; });
+                }
 
                 // Wait for iframe to load
                 setTimeout(() => {

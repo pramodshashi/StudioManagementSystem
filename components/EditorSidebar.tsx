@@ -2,6 +2,7 @@
 "use client";
 
 import Link from 'next/link';
+import { STUDIO_NAME } from '@/lib/brand'
 import { usePathname } from 'next/navigation';
 import {
     Camera,
@@ -53,7 +54,7 @@ export function EditorSidebar({
                 {!collapsed && (
                     <div className="overflow-hidden">
                         <h1 className="text-lg font-semibold text-[hsl(var(--sidebar-foreground))] truncate">
-                            PhotoStudio
+                            {STUDIO_NAME}
                         </h1>
                         <p className="text-xs text-[hsl(var(--sidebar-muted))]">Management System</p>
                     </div>

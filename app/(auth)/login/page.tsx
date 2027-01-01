@@ -1,4 +1,5 @@
 import LoginForm from '@/components/login-form'
+import { STUDIO_NAME } from '@/lib/brand'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import Image from 'next/image'
@@ -25,7 +26,7 @@ export default async function Login() {
           {/* Logo and branding */}
           <div className="text-center mb-8">
             <h1 className="mb-4">
-              <Image src="/assets/logo.jpg" alt="Sahasra Studio" width={176} height={176} priority className="mx-auto rounded-2xl shadow-lg" />
+              <Image src="/assets/logo.jpg" alt={STUDIO_NAME} width={176} height={176} priority className="mx-auto rounded-2xl shadow-lg" />
             </h1>
             <p className="text-base text-gray-100">Studio Management System</p>
           </div>
@@ -45,7 +46,7 @@ export default async function Login() {
 
           {/* Footer */}
           <div className="text-center mt-8">
-            <p className="text-sm text-gray-100">© 2026 Sahasra Studio. All rights reserved.</p>
+            <p className="text-sm text-gray-100">© 2026 {STUDIO_NAME}. All rights reserved.</p>
           </div>
         </div>
       </div>

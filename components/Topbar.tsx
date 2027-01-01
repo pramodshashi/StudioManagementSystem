@@ -1,6 +1,7 @@
 'use client'
 
 import { Bell, ChevronDown, LogOut, User, CheckCheck } from 'lucide-react'
+import { SYSTEM_NAME } from '@/lib/brand'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -67,7 +68,7 @@ export default function Topbar({ user }: TopbarProps) {
             {/* Left */}
             <div className="flex flex-col">
                 <span className="text-sm font-semibold text-gray-800">Welcome back, {name ? name.split(' ')[0] : 'User'} 👋</span>
-                <span className="text-xs text-gray-400">PhotoStudio Management System</span>
+                <span className="text-xs text-gray-400">{SYSTEM_NAME}</span>
             </div>
 
             {/* Right */}

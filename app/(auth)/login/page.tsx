@@ -2,6 +2,7 @@ import LoginForm from '@/components/login-form'
 import AuthLogoIcon from '@/components/auth-logo-icon'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
+import Image from 'next/image'
 import { Suspense } from 'react'
 import { AUTH_COOKIE_NAME, getRedirectPathForRoles, verifyAuthToken } from '@/lib/auth'
 
@@ -14,7 +15,10 @@ export default async function Login() {
   }
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-[#f6f7f9]">
+    <div className="min-h-screen relative overflow-hidden bg-[#0f1729]">
+      {/* Background photo, tinted so the text on top stays readable */}
+      <Image src="/assets/login-background.jpg" alt="" fill priority sizes="100vw" className="object-cover" />
+      <div className="absolute inset-0 bg-[#0f1729]/70" aria-hidden />
 
       {/* Main content */}
       <div className="relative flex items-center justify-center min-h-screen py-10">
@@ -24,8 +28,8 @@ export default async function Login() {
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl shadow-lg mb-6" style={{ background: 'linear-gradient(135deg, rgb(29, 54, 88) 0%, rgba(29, 54, 88, 0.8) 100%)' }}>
               <AuthLogoIcon />
             </div>
-            <h1 className="text-2xl font-bold text-[#0f1729] mb-2">PhotoStudio Pro</h1>
-            <p className="text-base text-[#6b7280]">Studio Management System</p>
+            <h1 className="text-2xl font-bold text-white mb-2">PhotoStudio Pro</h1>
+            <p className="text-base text-gray-100">Studio Management System</p>
           </div>
 
           {/* Login card */}
@@ -43,7 +47,7 @@ export default async function Login() {
 
           {/* Footer */}
           <div className="text-center mt-12">
-            <p className="text-sm text-[#6b7280]">© 2026 PhotoStudio Pro. All rights reserved.</p>
+            <p className="text-sm text-gray-100">© 2026 PhotoStudio Pro. All rights reserved.</p>
           </div>
         </div>
       </div>

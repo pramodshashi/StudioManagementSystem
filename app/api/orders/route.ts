@@ -10,8 +10,7 @@ import { Client } from '@/lib/models/Client'
 import { User } from '@/lib/models/User'
 import { normalizeRoles, usersWithRoleFilter } from '@/lib/rbac/authorize'
 import mongoose from 'mongoose'
-import { Notification } from '@/lib/models/Notifications'
-import { pusherServer } from '@/lib/pusher'
+import { notifyUser } from '@/lib/notify'
 import { computeSittingItemStatus } from '@/lib/order-item-status'
 
 type PaymentMethod = 'cash' | 'card'
@@ -235,22 +234,11 @@ async function sendAssignmentNotification(
   itemType: string,
   itemId: string
 ) {
-  const notification = await Notification.create({
-    recipientId,
+  await notifyUser(recipientId, {
     type: 'order_assigned',
     title: 'New Order Assigned',
     message: `You have been assigned as ${role} for a ${itemType} item in order ${orderId}.`,
     data: { orderId, itemType, itemId, role },
-    read: false,
-  })
-  await pusherServer.trigger(`private-user-${recipientId}`, 'notification', {
-    _id: String(notification._id),
-    type: notification.type,
-    title: notification.title,
-    message: notification.message,
-    data: notification.data,
-    read: false,
-    createdAt: notification.createdAt,
   })
 }
 
@@ -473,22 +461,11 @@ export async function POST(req: Request) {
       await Promise.all(
         admins.map(async (admin) => {
           const adminId = String(admin._id)
-          const notification = await Notification.create({
-            recipientId: adminId,
+          await notifyUser(adminId, {
             type: 'order_created',
             title: 'New Order Created',
             message: `Order ${order.orderId} has been created. Assigned: ${staffSummary}.`,
             data: { orderId: order.orderId },
-            read: false,
-          })
-          await pusherServer.trigger(`private-user-${adminId}`, 'notification', {
-            _id: String(notification._id),
-            type: notification.type,
-            title: notification.title,
-            message: notification.message,
-            data: notification.data,
-            read: false,
-            createdAt: notification.createdAt,
           })
         })
       )

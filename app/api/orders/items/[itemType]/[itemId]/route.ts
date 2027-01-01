@@ -7,8 +7,7 @@ import { Framing } from '@/lib/models/Framing'
 import { Order } from '@/lib/models/Order'
 import { User } from '@/lib/models/User'
 import { usersWithRoleFilter } from '@/lib/rbac/authorize'
-import { Notification } from '@/lib/models/Notifications'
-import { pusherServer } from '@/lib/pusher'
+import { notifyUser } from '@/lib/notify'
 import { computeAutoStatus, isOrderReadyToComplete, normalizeTaskStatus, type TaskStatus } from '@/lib/order-item-status'
 import { requireRole } from '@/lib/rbac/serverGuard'
 
@@ -336,22 +335,11 @@ export async function PUT(
             await Promise.all(
                 (recipients as any[]).map(async (user) => {
                     const recipientId = String(user._id)
-                    const notification = await Notification.create({
-                        recipientId,
+                    await notifyUser(recipientId, {
                         type: 'editor_completed',
                         title: 'Editing completed',
                         message: `Item ${itemId} has been marked as completed for order ${orderId}.`,
                         data: { itemId, itemType, orderId },
-                        read: false,
-                    })
-                    await pusherServer.trigger(`private-user-${recipientId}`, 'notification', {
-                        _id: String(notification._id),
-                        type: notification.type,
-                        title: notification.title,
-                        message: notification.message,
-                        data: notification.data,
-                        read: false,
-                        createdAt: notification.createdAt,
                     })
                 })
             )
@@ -366,22 +354,11 @@ export async function PUT(
             await Promise.all(
                 (recipients as any[]).map(async (user) => {
                     const recipientId = String(user._id)
-                    const notification = await Notification.create({
-                        recipientId,
+                    await notifyUser(recipientId, {
                         type: 'photographer_completed',
                         title: 'Photography completed',
                         message: `Sitting ${itemId} has been completed by the photographer for order ${orderId}.`,
                         data: { itemId, itemType, orderId },
-                        read: false,
-                    })
-                    await pusherServer.trigger(`private-user-${recipientId}`, 'notification', {
-                        _id: String(notification._id),
-                        type: notification.type,
-                        title: notification.title,
-                        message: notification.message,
-                        data: notification.data,
-                        read: false,
-                        createdAt: notification.createdAt,
                     })
                 })
             )

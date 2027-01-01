@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server'
 import { connectDB } from '@/lib/db'
 import { Sitting } from '@/lib/models/Sitting'
-import { Notification } from '@/lib/models/Notifications'
 import { requireRole } from '@/lib/rbac/serverGuard'
-import { pusherServer } from '@/lib/pusher'
+import { notifyUser } from '@/lib/notify'
 import { computeSittingItemStatus } from '@/lib/order-item-status'
 
 export async function POST(req: Request) {
@@ -35,24 +34,11 @@ export async function POST(req: Request) {
         if (sitting.editor) {
             const editorId = String(sitting.editor._id ?? sitting.editor)
 
-            const notification = await Notification.create({
-                recipientId: editorId,
+            await notifyUser(editorId, {
                 type: 'source_uploaded',
                 title: 'Photos ready for editing',
                 message: `Photographer uploaded raw photos for session ${sittingId}. Ready for editing.`,
                 data: { sittingId, sourceLink, orderId: sitting.orderId },
-                read: false,
-            })
-
-            // Push real-time event to the editor via Pusher
-            await pusherServer.trigger(`private-user-${editorId}`, 'notification', {
-                _id: String(notification._id),
-                type: notification.type,
-                title: notification.title,
-                message: notification.message,
-                data: notification.data,
-                read: false,
-                createdAt: notification.createdAt,
             })
         }
 

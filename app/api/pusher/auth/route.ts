@@ -18,6 +18,10 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
-    const authResponse = pusherServer.authorizeChannel(socketId, channel)
-    return NextResponse.json(authResponse)
+    try {
+        return NextResponse.json(pusherServer.authorizeChannel(socketId, channel))
+    } catch (error) {
+        console.error('Pusher auth error (check the PUSHER_* environment variables):', error)
+        return NextResponse.json({ error: 'Live notifications are unavailable' }, { status: 503 })
+    }
 }

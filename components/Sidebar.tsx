@@ -1,4 +1,5 @@
 "use client";
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -84,7 +85,7 @@ const navItems: NavItem[] = [
 
 export function Sidebar({ collapsed, setCollapsed, roles = [] }: { collapsed: boolean; setCollapsed: (v: boolean) => void; roles?: string[] }) {
     const pathname = usePathname();
-    const [studioName, setStudioName] = useState('PhotoStudio');
+    const [studioName, setStudioName] = useState('Sahasra Studio');
 
     const filteredNavItems = getSidebarItems(navItems, roles);
 
@@ -119,9 +120,7 @@ export function Sidebar({ collapsed, setCollapsed, roles = [] }: { collapsed: bo
         >
             {/* Logo */}
             <div className="flex items-center gap-3 px-4 py-5 border-b border-sidebar-border">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent shrink-0">
-                    <Camera className="h-5 w-5 text-accent-foreground" />
-                </div>
+                <Image src="/assets/logo-mark.jpg" alt="Sahasra Studio logo" width={40} height={40} className="h-10 w-10 rounded-xl shrink-0" />
                 {!collapsed && (
                     <div className="overflow-hidden">
                         <h1 className="text-lg font-semibold text-sidebar-foreground truncate">

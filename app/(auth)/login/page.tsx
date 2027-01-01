@@ -1,5 +1,4 @@
 import LoginForm from '@/components/login-form'
-import AuthLogoIcon from '@/components/auth-logo-icon'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import Image from 'next/image'
@@ -24,11 +23,10 @@ export default async function Login() {
       <div className="relative flex items-center justify-center min-h-screen py-10">
         <div className="w-full max-w-md px-4">
           {/* Logo and branding */}
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl shadow-lg mb-6" style={{ background: 'linear-gradient(135deg, rgb(29, 54, 88) 0%, rgba(29, 54, 88, 0.8) 100%)' }}>
-              <AuthLogoIcon />
-            </div>
-            <h1 className="text-2xl font-bold text-white mb-2">PhotoStudio Pro</h1>
+          <div className="text-center mb-8">
+            <h1 className="mb-4">
+              <Image src="/assets/logo.jpg" alt="Sahasra Studio" width={176} height={176} priority className="mx-auto rounded-2xl shadow-lg" />
+            </h1>
             <p className="text-base text-gray-100">Studio Management System</p>
           </div>
 
@@ -46,8 +44,8 @@ export default async function Login() {
           </div>
 
           {/* Footer */}
-          <div className="text-center mt-12">
-            <p className="text-sm text-gray-100">© 2026 PhotoStudio Pro. All rights reserved.</p>
+          <div className="text-center mt-8">
+            <p className="text-sm text-gray-100">© 2026 Sahasra Studio. All rights reserved.</p>
           </div>
         </div>
       </div>
